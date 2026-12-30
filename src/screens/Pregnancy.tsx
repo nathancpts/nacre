@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { cap, dur, iso, long, nf, num, plural, short, strip } from '../core/date.ts';
+import { cap, dur, iso, long, nf, num, plural, short, stop, strip } from '../core/date.ts';
 import { gainRange, laborCheck, pregInfo, saText, visitDates, VISITS } from '../core/pregnancy.ts';
 import type { Model } from '../core/model.ts';
 import type { State } from '../core/types.ts';
@@ -7,33 +7,30 @@ import { BAG, FOODS, week } from '../data/weeks.ts';
 import { act, useModel, useStore } from '../store.ts';
 import { native } from '../native/bridge.ts';
 import { Line } from '../ui/charts.tsx';
-import { Btn, Card, Chip, Empty, H2, Icon, Page, Row, Seg, Sheet, Stepper, useNow, vars } from '../ui/kit.tsx';
+import { Btn, Card, Chip, Empty, H2, Icon, Page, Row, Seg, Sheet, Stepper, Widget, useNow, vars } from '../ui/kit.tsx';
+import { Dial } from '../ui/dial.tsx';
+import { Forme } from '../ui/forme.tsx';
 import { ask, closeSheet, go, openSheet, toast } from '../ui/nav.ts';
 import { DatePick } from './Onboarding.tsx';
-
-/** Quarante et une perles : une par semaine. */
-function Weeks({ pct, sa, children }: { pct: number; sa: number; children: React.ReactNode }) {
-  const N = 41, R = 158, step = 352 / N;
-  return <div className="dial"><svg viewBox="0 0 380 380" role="img" aria-label={`${sa} semaines`}><defs><radialGradient id="pw" cx=".34" cy=".28" r=".84"><stop offset="0" stopColor="#ffe3ee" /><stop offset=".48" stopColor="#ee86ad" /><stop offset="1" stopColor="#b8487c" /></radialGradient><radialGradient id="pn" cx=".34" cy=".28" r=".84"><stop offset="0" stopColor="var(--pearl1)" /><stop offset=".48" stopColor="var(--pearl2)" /><stop offset="1" stopColor="var(--pearl3)" /></radialGradient></defs>
-    {Array.from({ length: N }, (_, i) => { const a = ((-86 + i * step + step / 2) * Math.PI) / 180, r = 4.6 + (i / N) * 7.4, now = i === sa; return <g key={i}>{now && <circle cx={190 + R * Math.cos(a)} cy={190 + R * Math.sin(a)} r={r * 1.35 + 5} fill="none" stroke="var(--ink)" strokeWidth={2.6} />}<circle cx={190 + R * Math.cos(a)} cy={190 + R * Math.sin(a)} r={now ? r * 1.35 : r} fill={i <= sa ? 'url(#pw)' : 'url(#pn)'} opacity={i <= sa ? 1 : 0.8} /></g>; })}</svg>
-    <div className="mid">{children}</div><span className="sr">{Math.round(pct * 100)} %</span></div>;
-}
 
 export function Pregnant({ st, m }: { st: State; m: Model }) {
   const i = pregInfo(st.pregnancy!, m.today, st.settings.term), w = week(i.sa), done = st.checks.visits ?? [];
   const next = VISITS.map(v => ({ v, ...visitDates(v, i.start) })).filter(x => !done.includes(x.v.id) && x.b >= m.today - 7).sort((a, b) => a.a - b.a).slice(0, 2);
+  const T = ([id, ic, l, d, c]: readonly [string, string, string, string, string]) => <Widget key={id} ic={ic} c={c} v={l} on={() => go(id)}><p>{d}</p></Widget>;
   return <>
-    <div style={{ margin: '18px -6px 8px' }}><Weeks pct={i.pct} sa={i.sa}><span>{cap(['', '1er', '2e', '3e'][i.tri])} trimestre</span><strong>{i.sa} SA{i.day ? <span style={{ fontSize: 20, color: 'var(--ink2)' }}> + {i.day} j</span> : ''}</strong><p>{i.left > 0 ? `Terme le ${short(i.due)}, dans ${plural(i.left, 'jour')}` : i.left === 0 ? 'C’est le jour du terme' : `Terme dépassé de ${plural(-i.left, 'jour')}`}</p></Weeks></div>
-    <div className="btns"><Btn k="card-b" ic="PencilSimple" on={() => openSheet('log', { d: m.today })}>Ma journée</Btn>{i.sa >= 34 ? <Btn k="tint" ic="Timer" on={() => go('labor')}>Contractions</Btn> : <Btn k="card-b" ic="Baby" on={() => go('week', { w: i.sa })}>Cette semaine</Btn>}</div>
-    <div className="gap mt"><Card ic="Baby" l="Bébé cette semaine" c="preg" end={`${i.month}e mois`} on={() => go('week', { w: i.sa })}><div className="cv"><div><span className="num" style={{ fontSize: 24 }}>{cap(w.like)}</span><p>{i.sa >= 4 ? `Environ ${nf(w.cm)} cm${w.g ? ` et ${w.g >= 1000 ? nf(w.g / 1000, 2) + ' kg' : w.g + ' g'}` : ''}` : ''}</p></div></div><p className="mt">{w.baby}</p><p className="small muted" style={{ marginTop: 5 }}>{w.tip}</p></Card>
-      {next.length > 0 && <Card ic="CalendarCheck" l="Prochains rendez-vous" c="health" on={() => go('visits')}>{next.map(x => <div className="kv" key={x.v.id}><span style={{ color: 'var(--ink)' }}>{x.v.l}</span><span style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{x.a <= m.today ? `avant le ${short(x.b)}` : `dès le ${short(x.a)}`}</span></div>)}</Card>}</div>
-    <div className="grid2 mt">{([['kicks', 'Footprints', 'Mouvements', 'Compter les coups', 'preg'], ['foods', 'ForkKnife', 'Je peux en manger ?', `${FOODS.length} aliments`, 'food'], ['bag', 'SuitcaseRolling', 'Valise maternité', 'Ma liste', 'sleep'], ['pregweight', 'Scales', 'Poids et tension', 'Courbes', 'health']] as const).filter(x => !(x[0] === 'pregweight' && st.settings.hideWeight)).map(([id, ic, l, d, c]) => <button key={id} className="tool" onClick={() => go(id)}><span className="tile" style={vars({ '--c': `var(--c-${c})` })}><Icon n={ic} s={20} /></span><span><strong>{l}</strong><small>{d}</small></span></button>)}</div></>;
+    <Dial m={m} onPick={() => go('week', { w: i.sa })} fix={{ f: { f: i.tri === 1 ? 'coeur1' : i.tri === 2 ? 'coeur2' : 'coeur3', t: 'corail' }, k: `${cap(['', '1er', '2e', '3e'][i.tri])} trimestre`, b: saText(i), s: i.left > 0 ? `Terme prévu le ${long(i.due)}` : i.left === 0 ? 'C’est le jour du terme' : `Terme dépassé de ${plural(-i.left, 'jour')}` }} />
+    <div className="terme"><i style={{ width: `${Math.max(4, i.pct * 100)}%` }} /></div>
+    <H2>Ta semaine</H2>
+    <div className="bento"><Widget ic="Baby" c="preg" wide v={cap(w.like)} l={i.sa >= 4 ? `Bébé, environ ${nf(w.cm)} cm${w.g ? ` et ${w.g >= 1000 ? nf(w.g / 1000, 2) + ' kg' : w.g + ' g'}` : ''}` : 'Bébé cette semaine'} on={() => go('week', { w: i.sa })} act={<Icon n="CaretRight" s={16} style={{ opacity: 0.45 }} />}><p>{w.baby} {w.tip}</p></Widget>
+      {T(['kicks', 'Footprints', 'Mouvements', i.sa < 20 ? 'Ils se sentent vers 20 SA' : 'Compter les coups', 'love'])}{T(['foods', 'ForkKnife', 'Je peux en manger ?', `${FOODS.length} aliments passés en revue`, 'food'])}
+      {next.length > 0 && <Widget ic="CalendarCheck" c="health" wide v="À prévoir" l="Prochains rendez-vous" on={() => go('visits')} act={<Icon n="CaretRight" s={16} style={{ opacity: 0.45 }} />}><div style={{ marginTop: 6 }}>{next.map(x => <div className="kv" key={x.v.id}><span style={{ color: 'inherit', fontWeight: 550 }}>{x.v.l}</span><span style={{ color: 'inherit', opacity: 0.7, textAlign: 'right', whiteSpace: 'nowrap' }}>{x.a <= m.today ? `avant le ${short(x.b)}` : `dès le ${short(x.a)}`}</span></div>)}</div></Widget>}
+      {T(['bag', 'SuitcaseRolling', 'Valise', 'Tout pour la maternité', 'sleep'])}{T(st.settings.hideWeight ? ['visits', 'ClipboardText', 'Mon suivi', 'Examens et échographies', 'calm'] : ['pregweight', 'Scales', 'Poids et tension', 'Tes courbes', 'water'])}</div></>;
 }
 
 export function WeekView({ p }: { p: { w: number } }) {
   const [w, setW] = useState(Math.min(41, Math.max(4, p.w))), x = week(w);
   return <Page title={`${w} SA`} sub="Semaine par semaine" right={<><button className="ib" aria-label="Semaine précédente" disabled={w <= 4} onClick={() => setW(w - 1)}><Icon n="CaretLeft" s={20} /></button><button className="ib" aria-label="Semaine suivante" disabled={w >= 41} onClick={() => setW(w + 1)}><Icon n="CaretRight" s={20} /></button></>}>
-    <div className="card center" style={{ padding: '26px 20px' }}><div style={{ height: 150, display: 'grid', placeItems: 'center' }}><span className="pearl" style={vars({ width: `${18 + (x.cm / 52) * 128}px`, height: `${18 + (x.cm / 52) * 128}px`, '--a': '#ffe3ee', '--b': '#ee86ad', '--z': '#b8487c' })} /></div><h2 style={{ fontSize: 24, letterSpacing: '-.025em', marginTop: 12 }}>{cap(x.like)}</h2><p className="muted">{nf(x.cm)} cm{x.g ? `, ${x.g >= 1000 ? nf(x.g / 1000, 2) + ' kg' : x.g + ' g'}` : ''} en moyenne</p></div>
+    <div className="card center" style={{ padding: '26px 20px' }}><div style={{ display: 'grid', placeItems: 'center' }}><Forme n={w < 15 ? 'coeur1' : w < 28 ? 'coeur2' : 'coeur3'} size={200} /></div><h2 style={{ fontSize: 24, letterSpacing: '-.025em', marginTop: 12 }}>{cap(x.like)}</h2><p className="muted">{nf(x.cm)} cm{x.g ? `, ${x.g >= 1000 ? nf(x.g / 1000, 2) + ' kg' : x.g + ' g'}` : ''} en moyenne</p></div>
     <Card ic="Baby" l="Bébé" c="preg"><p style={{ marginTop: 6 }}>{x.baby}</p></Card><Card ic="Heart" l="Toi" c="love"><p style={{ marginTop: 6 }}>{x.you}</p></Card><Card ic="Lightbulb" l="Le conseil" c="energy"><p style={{ marginTop: 6 }}>{x.tip}</p></Card>
     <p className="foot">SA : semaines d’aménorrhée, comptées depuis le premier jour des dernières règles. En semaines de grossesse, retire 2. Jusqu’à 19 SA, la taille est mesurée de la tête aux fesses.</p></Page>;
 }

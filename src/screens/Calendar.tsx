@@ -8,7 +8,7 @@ import { go, openSheet } from '../ui/nav.ts';
 import { DayPanel } from './Log.tsx';
 import { filled } from '../core/signs.ts';
 import { label } from '../data/catalog.ts';
-import { Face, MOOD, moodOf, Perle, TONE } from '../ui/perle.tsx';
+import { lueur, MOOD, moodOf, Orb } from '../ui/forme.tsx';
 
 export function Calendar() {
   const st = useStore(), m = useModel(), T = m.today, p0 = parts(T);
@@ -27,7 +27,7 @@ export function Calendar() {
             <button aria-label="Mois précédent" style={{ padding: 9 }} onClick={() => shift(-1)}><Icon n="CaretLeft" s={19} /></button><button aria-label="Mois suivant" style={{ padding: 9 }} onClick={() => shift(1)}><Icon n="CaretRight" s={19} /></button></div>
           <div className="cal">{['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => <span key={i}>{d}</span>)}{Array.from({ length: lead }, (_, i) => <i key={'b' + i} style={{ background: 'none' }} />)}
             {Array.from({ length: n }, (_, i) => { const d = first + i, l = st.logs[iso(d)], ag = st.agenda.some(a => num(a.d) <= d && num(a.end ?? a.d) >= d); return (
-              <button key={d} className={cx(d === T && 'now', d === sel && !edit && d !== T && 'pick')} aria-label={`${i + 1} ${MONTHS[mo]}`} onClick={() => { native.haptic('tick'); if (edit) { if (d <= T + 1) periodToggle(d); } else setSel(d); }}>{view === 'h' && !edit ? <span className="f">{moodOf(l) ? <><Face id={moodOf(l)!} size={40} /><b>{i + 1}</b></> : <span className="off">{i + 1}</span>}</span> : <Pearl m={m} d={d}>{i + 1}</Pearl>}<span className="dots">{view === 'm' && !edit && filled(l) && <i />}{!edit && ag && <i style={{ background: 'var(--c-health)' }} />}{!edit && l?.sel.sex?.some(s => s !== 'none' && s !== 'low' && s !== 'high') && <i style={{ background: 'var(--c-love)' }} />}</span></button>); })}</div>
+              <button key={d} className={cx(d === T && 'now', d === sel && !edit && d !== T && 'pick')} aria-label={`${i + 1} ${MONTHS[mo]}`} onClick={() => { native.haptic('tick'); if (edit) { if (d <= T + 1) periodToggle(d); } else setSel(d); }}>{view === 'h' && !edit ? <span className="f">{moodOf(l) ? <><Orb t={MOOD[moodOf(l)!]} size={42} /><b>{i + 1}</b></> : <span className="off">{i + 1}</span>}</span> : <Pearl m={m} d={d}>{i + 1}</Pearl>}<span className="dots">{view === 'm' && !edit && filled(l) && <i />}{!edit && ag && <i style={{ background: 'var(--c-health)' }} />}{!edit && l?.sel.sex?.some(s => s !== 'none' && s !== 'low' && s !== 'high') && <i style={{ background: 'var(--c-love)' }} />}</span></button>); })}</div>
           {view === 'm' && <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 16px', marginTop: 12 }}><Leg c="period" l="Règles" /><Leg c="period" l="Prévues" guess />{m.fertility && <><Leg c="fertile" l="Fertile" /><Leg c="ovulation" l="Ovulation" /></>}</div>}
         </div>
         {view === 'h' && <MoodMonth a={first} n={n} name={MONTHS[mo]} />}
@@ -45,9 +45,9 @@ function MoodMonth({ a, n, name }: { a: number; n: number; name: string }) {
   const st = useStore(), c = new Map<string, number>(); let days = 0;
   for (let d = a; d < a + n; d++) { const x = moodOf(st.logs[iso(d)]); if (x) { days++; c.set(x, (c.get(x) ?? 0) + 1); } }
   const top = [...c].sort((x, y) => y[1] - x[1]);
-  if (days < 3) return <button className="alert mt" onClick={() => openSheet('log', { cat: 'mood' })}><Face id="happy" size={46} /><div><strong>Un visage par jour</strong><p>Note ton émotion du jour et ton mois se remplit de couleurs.</p></div></button>;
-  const [k, v] = top[0], f = MOOD[k];
-  return <div className="moodm" style={{ background: `linear-gradient(120deg, ${TONE[f.t][2]}, ${TONE[f.t][3]})` }}><small>En {name}, tu t’es surtout sentie</small><strong>{label('mood', k)}</strong><p>{plural(v, 'jour')} sur {days} notés{top[1] ? `, puis ${label('mood', top[1][0]).toLowerCase()}` : ''}</p><Perle kind={['green', 'blue'].includes(f.t) ? 'fleur' : ['orange', 'violet', 'night', 'grey'].includes(f.t) ? 'nuage' : 'perle'} tone={f.t} eyes={f.e} mouth={f.m} size={158} shadow={false} /></div>;
+  if (days < 3) return <button className="alert mt" onClick={() => openSheet('log', { cat: 'mood' })}><Orb t="rose" size={46} /><div><strong>Une perle par jour</strong><p>Note ton émotion du jour et ton mois se remplit de couleurs.</p></div></button>;
+  const [k, v] = top[0];
+  return <div className="moodm" style={{ background: lueur(MOOD[k], 120) }}><small>En {name}, tu t’es surtout sentie</small><strong>{label('mood', k)}</strong><p>{plural(v, 'jour')} sur {days} notés{top[1] ? `, puis ${label('mood', top[1][0]).toLowerCase()}` : ''}</p><Orb t={MOOD[k]} size={168} /></div>;
 }
 
 function Year({ m, y0, pick }: { m: ReturnType<typeof useModel>; y0: number; pick: (y: number, m: number) => void }) {

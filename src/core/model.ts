@@ -214,7 +214,7 @@ export const PHASES: Record<Phase, { l: string; d: string }> = {
   fertile: { l: 'Fenêtre fertile', d: 'Les spermatozoïdes survivent jusqu’à 5 jours : un rapport maintenant peut mener à une grossesse.' },
   ovulation: { l: 'Ovulation', d: 'L’ovaire libère un ovule, fécondable environ 24 heures.' },
   luteal: { l: 'Phase lutéale', d: 'La progestérone domine. La température monte de quelques dixièmes.' },
-  pms: { l: 'Jours prémenstruels', d: 'Les hormones chutent avant les règles. C’est là que le syndrome prémenstruel (SPM) se manifeste.' },
+  pms: { l: 'Avant les règles', d: 'Les hormones chutent avant les règles. C’est là que le syndrome prémenstruel (SPM) se manifeste.' },
 };
 
 export const ageFull = (st: State) => ageOf(st.profile);

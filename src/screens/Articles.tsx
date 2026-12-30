@@ -9,7 +9,7 @@ import { get, isNative, native } from '../native/bridge.ts';
 import { ArticleChart } from '../ui/charts.tsx';
 import { Btn, Chip, Empty, H2, Icon, Page, cx, vars } from '../ui/kit.tsx';
 import { back, go, toast } from '../ui/nav.ts';
-import { Perle, TONE, type Eyes, type Kind, type Mouth, type Tone } from '../ui/perle.tsx';
+import { Forme, lueur, type FormeId, type Teinte } from '../ui/forme.tsx';
 
 export interface Article { id: string; kind: string; title: string; deck: string; date: string; tags: string[]; cover: { v: string; l: string }; key: string[]; body: { h: string; p: string }[]; charts: any[]; limits: string; you: string; source: { l: string; url: string }; checks: { l: string; url: string; k: string; c: string }[]; confidence: string; read: number; checked: string }
 
@@ -41,20 +41,19 @@ export function interests(st: State): Set<string> {
 }
 export const forYou = (l: Article[], st: State) => { const t = interests(st); return l.map((a, i) => ({ a, s: a.tags.filter(x => t.has(x)).length * 3 + (st.read.includes(a.id) ? -2 : 0) + (a.kind === 'Nouveauté' ? 1 : 0) - i * 0.05 })).sort((x, y) => y.s - x.s).map(x => x.a); };
 
-type Cast = [Kind, Tone, Eyes, Mouth, string];
-/** Chaque thème a son personnage et sa lumière. */
-const CAST: [string, Cast][] = [['grossesse', ['duo', 'peach', 'happy', 'smile', '#ffe3d6,#ffc7d8']], ['post-partum', ['duo', 'peach', 'closed', 'tiny', '#ffe3d6,#ffd9ec']], ['fertilité', ['fleur', 'green', 'open', 'grin', '#d5f3df,#fff1c4']], ['ménopause', ['coquille', 'orange', 'closed', 'smile', '#ffe6c4,#ffd2e0']], ['humeur', ['nuage', 'blue', 'worried', 'tiny', '#dbe6ff,#ecdcff']], ['contraception', ['ovule', 'violet', 'open', 'smile', '#e9dcff,#ffd9e8']], ['endométriose', ['goutte', 'coral', 'worried', 'flat', '#ffddd2,#ffe9b8']], ['douleur', ['goutte', 'coral', 'closed', 'flat', '#ffddd2,#ffe3ee']], ['infections', ['perle', 'blue', 'up', 'o', '#d6ecff,#d9f5e6']], ['sopk', ['coquille', 'violet', 'open', 'smile', '#e6dcff,#d9ecff']], ['sport', ['pousse', 'blue', 'happy', 'grin', '#d8e9ff,#dff5d8']], ['nutrition', ['pousse', 'green', 'open', 'smile', '#e2f4d2,#fff0c0']], ['médicaments', ['perle', 'violet', 'open', 'smirk', '#e6dcff,#ffe0ea']], ['règles', ['goutte', 'rose', 'open', 'smile', '#ffdbe7,#ffe7cf']]];
-const cast = (a: Article): Cast => CAST.find(([t]) => a.tags.includes(t))?.[1] ?? CAST[CAST.length - 1][1];
-/** Couverture dessinée : le personnage du thème dans une lumière douce. */
-function Cover({ a, children, size = 176 }: { a: Article; children: React.ReactNode; size?: number }) {
-  const [k, t, e, m, g] = cast(a), [x, y] = g.split(',');
-  return <div className="cov" style={{ background: `radial-gradient(90% 130% at 88% 110%, ${TONE[t][1]}, transparent 62%), linear-gradient(130deg, ${x}, ${y})` }}><Perle kind={k} tone={t} eyes={e} mouth={m} look={[-0.7, -0.2]} size={size} still shadow={false} style={{ position: 'absolute', right: -size * 0.12, bottom: -size * 0.2 }} /><div style={{ position: 'relative' }}>{children}</div></div>;
+/** Chaque thème a sa sculpture et sa lumière. */
+const CAST: [string, FormeId, Teinte][] = [['grossesse', 'coeur2', 'corail'], ['fertilité', 'fleur', 'menthe'], ['endométriose', 'fleur', 'rose'], ['humeur', 'galets', 'lilas'], ['spm', 'galets', 'lilas'], ['sport', 'ruban', 'menthe'], ['énergie', 'ruban', 'menthe'], ['dépistage', 'p-lilas', 'lilas'], ['hpv', 'p-lilas', 'lilas'], ['infection', 'p-rose', 'ciel'], ['covid', 'bouton', 'ciel'], ['pilule', 'capsule', 'lilas'], ['médicaments', 'capsule', 'rose'], ['contraception', 'anneau', 'lilas'], ['sopk', 'nautile', 'abricot'], ['hormones', 'nautile', 'abricot'], ['protections', 'goutte', 'rose'], ['règles', 'goutte', 'rose']];
+const cast = (a: Article) => CAST.find(([t]) => a.tags.includes(t)) ?? CAST[CAST.length - 1];
+/** Couverture : la sculpture du thème dans une lumière douce. */
+function Cover({ a, children, size = 176 }: { a: Article; children?: React.ReactNode; size?: number }) {
+  const [, n, t] = cast(a);
+  return <div className="cov" style={{ background: lueur(t, 135) }}><Forme n={n} size={size} style={{ position: 'absolute', right: -size * 0.1, bottom: -size * 0.1 }} /><div style={{ position: 'relative' }}>{children}</div></div>;
 }
 const when = (d: string) => { const p = parts(num(d)); return `${p.d} ${MONTHS[p.m]} ${p.y}`; };
 export const Verified = ({ a }: { a: Article }) => <span className={cx('tag', a.confidence === 'à confirmer' ? 'warn' : 'good')}><Icon n="SealCheck" s={13} />{a.confidence === 'à confirmer' ? 'À confirmer' : `${a.checks.length} sources`}</span>;
 export function ArticleCard({ a, sm, car }: { a: Article; sm?: boolean; car?: boolean }) {
   const st = useStore();
-  return <button className={cx('art', sm && 'sm', car && 'car')} onClick={() => go('article', { id: a.id })}><Cover a={a} size={sm ? 104 : car ? 148 : 188}><strong>{a.cover.v}</strong><em>{a.cover.l}</em></Cover><div className="in"><h3>{a.title}</h3><p>{a.deck}</p><div className="meta"><span>{a.kind}</span><Verified a={a} />{st.liked.includes(a.id) && <Icon n="Heart" s={15} style={{ color: 'var(--period)' }} />}</div></div></button>;
+  return <button className={cx('art', sm && 'sm', car && 'car')} onClick={() => go('article', { id: a.id })}><Cover a={a} size={sm ? 118 : car ? 164 : 204}>{!sm && <><strong>{a.cover.v}</strong><em>{a.cover.l}</em></>}</Cover><div className="in"><h3>{a.title}</h3><p>{a.deck}</p><div className="meta"><span>{a.kind}</span><Verified a={a} />{st.liked.includes(a.id) && <Icon n="Heart" s={15} style={{ color: 'var(--period)' }} />}</div></div></button>;
 }
 
 const FILT: [string, string][] = [['you', 'Pour toi'], ['Nouveauté', 'Nouveautés'], ['Étude', 'Études'], ['Tendance', 'Tendances'], ['Repère', 'Repères'], ['liked', 'Favoris']];

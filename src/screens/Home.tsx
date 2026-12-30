@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { cap, iso, long, plural, short } from '../core/date.ts';
 import { phrase } from '../core/phrase.ts';
+import { pregInfo } from '../core/pregnancy.ts';
 import { alerts } from '../core/alerts.ts';
 import { outlooks, SKY } from '../core/forecast.ts';
 import type { State } from '../core/types.ts';
@@ -9,9 +10,9 @@ import type { ModuleId } from '../data/conditions.ts';
 import { padOf } from '../data/catalog.ts';
 import { isDecoy, periodEnd, periodStart, useModel, useStore } from '../store.ts';
 import { native } from '../native/bridge.ts';
-import { Dial, dialNote } from '../ui/dial.tsx';
-import { Hi, Perle, persona } from '../ui/perle.tsx';
-import { AlertCard, Week, Wx } from '../ui/bits.tsx';
+import { Dial } from '../ui/dial.tsx';
+import { Forme } from '../ui/forme.tsx';
+import { AlertCard, Wx } from '../ui/bits.tsx';
 import { Btn, Card, H2, Icon, Page, Row, Widget, cx, useNow } from '../ui/kit.tsx';
 import { go, openSheet, toast } from '../ui/nav.ts';
 import { autoPins, layout, Module } from './modules.tsx';
@@ -46,27 +47,25 @@ export function Home() {
   const al = useMemo(() => alerts(st, m), [st, m]), pins = layout(((st.settings.pins as ModuleId[] | undefined) ?? autoPins(st)).filter(x => !(x === 'weight' && st.settings.hideWeight)), st);
   const { list } = useArticles(), arts = useMemo(() => forYou(list, st).slice(0, 5), [list, st]);
   const wx = m.mode === 'cycle' ? outlooks(st, m, 1)[0] : null, urgent = al.filter(a => a.level === 'urgent'), rest = al.filter(a => a.level !== 'urgent');
-  const log = st.logs[iso(T)], n = log ? Object.values(log.sel).flat().length + Object.keys(log.num).length : 0, h = new Date().getHours(), who = persona(m, T);
-  const top = <div className="top"><button className="ava" aria-label="Profil et réglages" onClick={() => go('profile')}><Perle {...who} look={[0.4, 0.2]} size={42} still shadow={false} /></button><button className="who" onClick={() => go('profile')}><span>{h < 5 ? 'Encore debout ?' : h < 18 ? 'Bonjour' : 'Bonsoir'}</span><strong>{p.name && !isDecoy() ? p.name : cap(long(T))}</strong></button><button className="ib" aria-label={al.length ? `${plural(al.length, 'point')} à savoir` : 'Rien à signaler'} onClick={() => go('alerts')}><Icon n="BellLine" s={23} />{al.length > 0 && <i />}</button></div>;
+  const log = st.logs[iso(T)], n = log ? Object.values(log.sel).flat().length + Object.keys(log.num).length : 0, h = new Date().getHours(), sa = preg ? pregInfo(st.pregnancy!, T, st.settings.term).sa : 0;
+  const top = <div className="top"><button className="ava" aria-label="Profil et réglages" onClick={() => go('profile')}><Forme n="perle" size={50} />{p.name && !isDecoy() && <b>{p.name.charAt(0).toUpperCase()}</b>}</button><button className="who" onClick={() => go('profile')}><span>{h < 5 ? 'Encore debout ?' : h < 18 ? 'Bonjour' : 'Bonsoir'}</span><strong>{p.name && !isDecoy() ? p.name : cap(long(T))}</strong></button><button className="ib" aria-label={al.length ? `${plural(al.length, 'point')} à savoir` : 'Rien à signaler'} onClick={() => go('alerts')}><Icon n="BellLine" s={23} />{al.length > 0 && <i />}</button></div>;
   return (
     <Page title="Résumé" tab wash top={top}>
-      <h1 className="big">{phrase(st, m, wx).map((x, i) => (typeof x === 'string' ? x : <Hi key={i} t={x.h}>{x.t}</Hi>))}</h1>
+      <h1 className="big">{phrase(st, m)}</h1>
       <div className="btns">
-        {preg ? <Btn k="period" ic="HandPalm" on={() => go('kicks')}>Bébé bouge</Btn> : m.cur?.onPeriod ? <Btn k="period" ic="Check" on={() => { native.haptic('success'); periodEnd(T); toast('Fin des règles notée'); }}>Règles finies</Btn>
-          : <Btn k="period" ic="Drop" on={() => { native.haptic('success'); if (!m.cur) openSheet('start'); else { periodStart(T); toast('Début des règles noté', 'Changer', () => openSheet('start')); } }}>{m.cur ? 'Règles arrivées' : 'Mes règles'}</Btn>}
+        {preg ? (sa >= 34 ? <Btn k="card-b" ic="TimerLine" on={() => go('labor')}>Contractions</Btn> : sa >= 20 ? <Btn k="card-b" ic="FootprintsLine" on={() => go('kicks')}>Bébé bouge</Btn> : <Btn k="card-b" ic="BabyLine" on={() => go('week', { w: sa })}>Ma semaine</Btn>) : m.cur?.onPeriod ? <Btn k="card-b" ic="Check" on={() => { native.haptic('success'); periodEnd(T); toast('Fin des règles notée'); }}>Règles finies</Btn>
+          : <Btn k="card-b" ic="DropLine" on={() => { native.haptic('success'); if (!m.cur) openSheet('start'); else { periodStart(T); toast('Début des règles noté', 'Changer', () => openSheet('start')); } }}>{m.mode === 'hormonal' ? 'Je saigne' : m.cur ? 'Règles arrivées' : 'Mes règles'}</Btn>}
         <Btn k="card-b" ic="PencilSimpleLine" on={() => openSheet('log', { d: T })}>{n ? plural(n, 'note') : 'Ma journée'}</Btn>
       </div>
-      <Week st={st} m={m} />
       <UpdateBanner />
       {urgent.map(a => <div key={a.id} className="mt2"><AlertCard a={a} /></div>)}
       {preg ? <Pregnant st={st} m={m} /> : <>
-        <div style={{ margin: '20px -4px 0' }}><Dial m={m} onPick={d => openSheet('day', { d })} /></div>
-        <p className="center small muted" style={{ margin: '4px 20px 0', textWrap: 'balance' }}>{dialNote(m)}</p>
+        <Dial m={m} onPick={d => openSheet('day', { d })} />
         <Running st={st} />
       </>}
       <H2 act="Modifier" on={() => openSheet('pins')}>Ta santé en un coup d’œil</H2>
       <div className="bento">
-        {wx && <Widget ic="CloudSun" c="ovu" wide v={SKY[wx.sky].l} l="Météo du cycle" on={() => go('weather')} act={<Icon n="CaretRight" s={16} style={{ opacity: 0.45 }} />}><p>{SKY[wx.sky].say}{wx.top.length && wx.mine ? ` : ${wx.top.slice(0, 2).map(x => x.s.short).join(', ')} possibles` : ''}</p><div style={{ margin: '0 4px' }}><WeatherStrip st={st} m={m} on={() => go('weather')} /></div></Widget>}
+        {wx && <Widget ic="CloudSun" c="water" wide v={SKY[wx.sky].l} l="Météo du cycle" on={() => go('weather')} act={<Icon n="CaretRight" s={16} style={{ opacity: 0.45 }} />}><p>{SKY[wx.sky].say}{wx.sky === 'sun' || wx.sky === 'fair' ? (wx.good.length ? `, avec ${wx.good.slice(0, 2).map(x => x.s.short).join(' et ')}` : '') : wx.top.length && wx.mine ? ` : ${wx.top.slice(0, 2).map(x => x.s.short).join(', ')} possibles` : ''}</p><div style={{ margin: '0 4px' }}><WeatherStrip st={st} m={m} on={() => go('weather')} /></div></Widget>}
         {pins.map(x => <Module key={x.id} id={x.id} wide={x.wide} st={st} m={m} />)}
       </div>
       {rest.length > 0 && <><H2 act={rest.length > 2 ? 'Tout voir' : undefined} on={() => go('alerts')}>À savoir</H2><div className="gap">{rest.slice(0, 2).map(a => <AlertCard key={a.id} a={a} />)}</div></>}

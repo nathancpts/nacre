@@ -150,7 +150,7 @@ export const defaults = (): State => ({
   remedies: [], experiments: [], capsules: [], stock: {}, wear: null, doses: [], questions: [], tags: [], comfort: [],
   contractions: [], kicks: [], checks: {}, liked: [], read: [],
   settings: {
-    theme: 'auto', discreet: 1, code: 'Les Anglais débarquent bientôt', lock: false, bio: false, secure: false, hideWeight: false,
+    theme: 'light', discreet: 1, code: 'Les Anglais débarquent bientôt', lock: false, bio: false, secure: false, hideWeight: false,
     hidden: [], fav: [], term: 41, online: true, autoUpdate: true, icon: 'IconNacre',
     notif: {
       soon: true, soonDays: 2, arrival: true, late: true, fertile: true, ovulation: true, pms: true, weather: true,

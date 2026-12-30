@@ -53,7 +53,8 @@ export const rel = (n: number, today: number): string => {
   if (d === -2) return 'avant-hier';
   return d > 0 ? `dans ${d} jours` : `il y a ${-d} jours`;
 };
-export const plural = (n: number, s: string, p = s + 's') => `${n.toLocaleString('fr-FR')} ${Math.abs(n) < 2 ? s : p}`;
+/** « 4 jours », espace insécable compris. */
+export const plural = (n: number, s: string, p = s + 's') => `${n.toLocaleString('fr-FR')}\u00a0${Math.abs(n) < 2 ? s : p}`;
 export const dur = (min: number) => { const h = Math.floor(min / 60), m = Math.round(min % 60); return h ? `${h} h${m ? ' ' + pad(m) : ''}` : `${m} min`; };
 export const nf = (x: number, d = 1) => x.toLocaleString('fr-FR', { maximumFractionDigits: d, minimumFractionDigits: 0 });
 /** « Irritable, triste » : majuscule au premier seulement, sigles intacts. */

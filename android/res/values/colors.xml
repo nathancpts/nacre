@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#F2F2F7</color>
-    <color name="brand">#E5345F</color>
+    <color name="bg">#FFFFFF</color>
+    <color name="brand">#F286A9</color>
     <bool name="light_bars">true</bool>
 </resources>

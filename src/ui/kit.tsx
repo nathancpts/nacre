@@ -72,6 +72,8 @@ export const Range = ({ v, set, min = 0, max = 10, step = 1, c, label }: { v: nu
 export const Stepper = ({ v, set, min = 0, max = 99, step = 1, f }: { v: number; set: (v: number) => void; min?: number; max?: number; step?: number; f?: (v: number) => string }) => (
   <span className="step"><button aria-label="Moins" onClick={() => { native.haptic('tick'); set(Math.max(min, +(v - step).toFixed(2))); }}><Icon n="Minus" s={15} /></button><b>{f ? f(v) : v}</b><button aria-label="Plus" onClick={() => { native.haptic('tick'); set(Math.min(max, +(v + step).toFixed(2))); }}><Icon n="Plus" s={15} /></button></span>
 );
+/** Heure : affichage maison, sélecteur du téléphone. */
+export const TimeField = ({ v, set, label }: { v: string; set: (v: string) => void; label: string }) => <span className="time"><Icon n="Clock" s={18} />{v}<input type="time" aria-label={label} value={v} onClick={e => { try { (e.currentTarget as any).showPicker?.(); } catch { /* le champ s'ouvre seul */ } }} onChange={e => { if (e.target.value) set(e.target.value); }} /></span>;
 export const Btn = ({ children, on, k = '', ic, disabled }: { children: ReactNode; on?: () => void; k?: string; ic?: string; disabled?: boolean }) => <button className={cx('btn', k)} onClick={on} disabled={disabled}>{ic && <Icon n={ic} s={19} />}{children}</button>;
 export const Empty = ({ t, d, children }: { t: string; d?: string; children?: ReactNode }) => <div className="empty"><strong>{t}</strong>{d}{children && <div className="mt">{children}</div>}</div>;
 export const Ext = ({ url, children }: { url: string; children: ReactNode }) => <button className="link" onClick={() => native.open(url)}>{children}</button>;

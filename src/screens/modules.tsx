@@ -15,7 +15,7 @@ import { native } from '../native/bridge.ts';
 import { Icon, Widget, cx } from '../ui/kit.tsx';
 import { Area, Bars } from '../ui/charts.tsx';
 import { go, openSheet } from '../ui/nav.ts';
-import { Face } from '../ui/perle.tsx';
+import { MOOD, Orb } from '../ui/forme.tsx';
 
 export const MODULES: Record<ModuleId, { l: string; ic: string; c: string; d: string }> = {
   weather: { l: 'Météo du cycle', ic: 'CloudSun', c: 'mood', d: 'Tes prochains jours, d’après tes cycles' },
@@ -55,6 +55,7 @@ export function autoPins(st: State): ModuleId[] {
 
 const lastOf = (st: State, m: Model, f: (l: DayLog) => boolean, n = 60) => { for (let d = m.today; d > m.today - n; d--) { const l = st.logs[iso(d)]; if (l && f(l)) return { d, l }; } return null; };
 const seriesNum = (st: State, m: Model, k: string, n: number) => { const o: number[] = []; for (let d = m.today - n + 1; d <= m.today; d++) { const v = st.logs[iso(d)]?.num[k]; if (v !== undefined) o.push(v); } return o; };
+const smooth = (v: number[]) => v.map((x, i) => ((v[i - 1] ?? x) + 2 * x + (v[i + 1] ?? x)) / 4);
 const avg = (a: number[]) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 
 export function MedChecks({ st, m, d = m.today }: { st: State; m: Model; d?: number }) {
@@ -85,7 +86,7 @@ export function Module({ id, st, m, wide }: { id: ModuleId; st: State; m: Model;
       const x = lastOf(st, m, l => !!l.sel.mood?.some(y => y !== 'none'));
       if (!x) return none('Note une émotion : trois jours suffisent pour voir un début de tendance.', () => openSheet('log', { cat: 'mood' }));
       const k = x.l.sel.mood[0];
-      return <Widget {...base} v={label('mood', k)} on={() => go('metric', { k: 'mood' })}><p style={{ maxWidth: wide ? undefined : 82 }}>{x.l.sel.mood.length > 1 ? `Et aussi ${x.l.sel.mood.slice(1, 3).map(y => label('mood', y).toLowerCase()).join(', ')}` : when(x.d)}</p><Face id={k} size={104} style={{ position: 'absolute', right: -10, bottom: -14 }} /></Widget>;
+      return <Widget {...base} v={label('mood', k)} on={() => go('metric', { k: 'mood' })}><p style={{ maxWidth: wide ? undefined : 84 }}>{x.l.sel.mood.length > 1 ? `Et aussi ${x.l.sel.mood.slice(1, 3).map(y => label('mood', y).toLowerCase()).join(', ')}` : when(x.d)}</p><Orb t={MOOD[k] ?? 'brume'} size={112} style={{ position: 'absolute', right: -16, bottom: -20 }} /></Widget>;
     }
     case 'pain': {
       const x = lastOf(st, m, l => l.num.pain !== undefined);
@@ -105,7 +106,7 @@ export function Module({ id, st, m, wide }: { id: ModuleId; st: State; m: Model;
     case 'fertility': {
       if (!m.fertility || !m.next) return none(m.mode === 'hormonal' ? 'Ta contraception bloque l’ovulation : pas de fenêtre fertile à suivre.' : 'Note tes règles pour voir ta fertilité.', () => go('calendar'));
       const f = m.fertAt(T), o = m.ovu && m.ovu.d >= T ? m.ovu.d : m.starts[1] ? m.starts[1] - Math.round(m.luteal) : null, s0 = m.cur!.s, len = Math.max(T - s0 + 2, m.next.mode - s0 + 1);
-      return <Widget {...base} v={fertLabel(f)} on={() => go('calendar')} bleed={<Area v={Array.from({ length: len }, (_, i) => m.fertAt(s0 + i))} at={T - s0} h={74} />}><p>{o ? `Ovulation ${o - T <= 2 ? rel(o, T) : `vers le ${short(o)}`}` : 'Chance de grossesse'}</p></Widget>;
+      return <Widget {...base} v={fertLabel(f)} on={() => go('calendar')} bleed={<Area v={smooth(smooth(Array.from({ length: len }, (_, i) => m.fertAt(s0 + i))))} at={T - s0} h={74} />}><p>{o ? `Ovulation ${o - T <= 2 ? rel(o, T) : `vers le ${short(o)}`}` : 'Chance de grossesse'}</p></Widget>;
     }
     case 'temp': {
       const x = lastOf(st, m, l => !!l.num.temp), v = seriesNum(st, m, 'temp', 24);

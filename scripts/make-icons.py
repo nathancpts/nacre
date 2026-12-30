@@ -42,14 +42,38 @@ def write(path, txt):
     p = os.path.join(RES, path); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, "w").write(txt)
 
-P = shell(54, 54, 24.5)
-write("drawable/ic_fg.xml", HEAD.format(w=108, v=108) + pearls(P) + "</vector>\n")
-write("drawable/ic_mono.xml", HEAD.format(w=108, v=108) + pearls(P, "#FF000000") + "</vector>\n")
+# ---------- La perle de Nacre : un visage dans un collier de petites perles ----------
+INK = "#FF221A2B"
+LAIT = [(0, "#FFFFFFFF"), (.5, "#FFFBF4FA"), (1, "#FFE3CDE9")]
+def ell(x, y, a, b): return f"M{x-a:.3f},{y:.3f}a{a:.3f},{b:.3f} 0 1,0 {2*a:.3f},0a{a:.3f},{b:.3f} 0 1,0 {-2*a:.3f},0z"
+def visage(cx, cy, R):
+    """Mêmes proportions que le composant Perle : yeux en perles noires, joues, sourire."""
+    k = R / 80; X = lambda v: cx + v * k; Y = lambda v: cy + v * k
+    return dict(joues=[ell(X(-49), Y(17), 12*k, 7.6*k), ell(X(49), Y(17), 12*k, 7.6*k)], yeux=[ell(X(-28), Y(-5), 14*k, 17.5*k), ell(X(28), Y(-5), 14*k, 17.5*k)],
+                eclats=[circle(X(-32.5), Y(-11.5), 4.9*k), circle(X(23.5), Y(-11.5), 4.9*k)], bouche=f"M{X(-12):.3f},{Y(22):.3f}Q{X(0):.3f},{Y(37):.3f} {X(12):.3f},{Y(22):.3f}", trait=6.6*k)
+def ronde(cx, cy, R, r, n=14):
+    """Un cycle : une perle tous les deux jours, les règles en premier."""
+    return [(cx + R*math.sin(2*math.pi*i/n), cy - R*math.cos(2*math.pi*i/n), r) for i in range(n)]
+def perle(cx, cy, R):
+    v = visage(cx, cy, R); s = f'    <path android:pathData="{circle(cx,cy,R)}">\n' + radial(cx, cy, R, LAIT) + '    </path>\n'
+    for p in v["joues"]: s += f'    <path android:fillColor="#FFFF6B9E" android:fillAlpha=".5" android:pathData="{p}" />\n'
+    for p in v["yeux"]: s += f'    <path android:fillColor="{INK}" android:pathData="{p}" />\n'
+    for p in v["eclats"]: s += f'    <path android:fillColor="#FFFFFFFF" android:pathData="{p}" />\n'
+    return s + f'    <path android:strokeColor="{INK}" android:strokeWidth="{v["trait"]:.3f}" android:strokeLineCap="round" android:pathData="{v["bouche"]}" />\n'
+def collier(P, flat=None): return "".join(f'    <path android:fillColor="{flat or "#FFFFFFFF"}" android:fillAlpha="{1 if flat else (1 if i < 3 else .5)}" android:pathData="{circle(x,y,r)}" />\n' for i, (x, y, r) in enumerate(P))
+def pochoir(cx, cy, R, c):
+    """Version une couleur : le visage est découpé dans la perle."""
+    v = visage(cx, cy, R); k = R / 80; X = lambda q: cx + q * k; Y = lambda q: cy + q * k
+    b = f"M{X(-15):.3f},{Y(20):.3f}Q{X(0):.3f},{Y(46):.3f} {X(15):.3f},{Y(20):.3f}Q{X(0):.3f},{Y(30):.3f} {X(-15):.3f},{Y(20):.3f}z"
+    return f'    <path android:fillColor="{c}" android:fillType="evenOdd" android:pathData="{circle(cx,cy,R)}{"".join(v["yeux"])}{b}" />\n'
+A, B = (54, 54, 19.5), ronde(54, 54, 27.6, 2.75)
+write("drawable/ic_fg.xml", HEAD.format(w=108, v=108) + collier(B) + perle(*A) + "</vector>\n")
+write("drawable/ic_mono.xml", HEAD.format(w=108, v=108) + collier(B, "#FF000000") + pochoir(*A, "#FF000000") + "</vector>\n")
 write("drawable/ic_bg.xml", HEAD.format(w=108, v=108) +
- '    <path android:pathData="M0,0h108v108h-108z">\n        <aapt:attr name="android:fillColor">\n            <gradient android:type="linear" android:startX="18" android:startY="18" android:endX="90" android:endY="90">\n'
- '                <item android:offset="0" android:color="#FFFFFFFF" />\n                <item android:offset=".5" android:color="#FFFCF3F7" />\n                <item android:offset="1" android:color="#FFEFE9FA" />\n            </gradient>\n        </aapt:attr>\n    </path>\n</vector>\n')
-write("drawable/ic_splash.xml", HEAD.format(w=288, v=288) + pearls(shell(144, 144, 58)) + "</vector>\n")
-write("drawable/ic_stat.xml", HEAD.format(w=24, v=24) + pearls(shell(12, 12, 10.6, n=9, step=44, k=1.15, c=.33), "#FFFFFFFF") + "</vector>\n")
+ '    <path android:pathData="M0,0h108v108h-108z">\n        <aapt:attr name="android:fillColor">\n            <gradient android:type="linear" android:startX="16" android:startY="12" android:endX="92" android:endY="96">\n'
+ '                <item android:offset="0" android:color="#FFFFA6C4" />\n                <item android:offset=".55" android:color="#FFF85C93" />\n                <item android:offset="1" android:color="#FFDD2F70" />\n            </gradient>\n        </aapt:attr>\n    </path>\n</vector>\n')
+write("drawable/ic_splash.xml", HEAD.format(w=288, v=288) + "".join(f'    <path android:fillColor="{"#FFF85C93" if i < 3 else "#FFE3D8EE"}" android:pathData="{circle(x,y,r)}" />\n' for i, (x, y, r) in enumerate(ronde(144, 144, 76, 7.4))) + perle(144, 144, 53) + "</vector>\n")
+write("drawable/ic_stat.xml", HEAD.format(w=24, v=24) + pochoir(12, 12, 10.4, "#FFFFFFFF") + "</vector>\n")
 
 def adaptive(fg, bg, mono=None):
     m = f'    <monochrome android:drawable="@drawable/{mono}" />\n' if mono else ""
@@ -77,19 +101,11 @@ write("drawable/ic_sc_period.xml", sc("M24,13c4.2,5.4 8,9.8 8,14a8,8 0 0,1 -16,0
 write("drawable/ic_sc_sos.xml", sc("M24,34.5l-1.6,-1.4c-5.7,-5.1 -9.4,-8.5 -9.4,-12.6c0,-3.4 2.6,-6 6,-6c1.9,0 3.8,0.9 5,2.3c1.2,-1.4 3.1,-2.3 5,-2.3c3.4,0 6,2.6 6,6c0,4.1 -3.7,7.5 -9.4,12.6z", "#FFE5345F"))
 write("drawable/ic_sc_timer.xml", sc("M24,14a11,11 0 1,0 0,22a11,11 0 0,0 0,-22zM25.7,25.7h-3.4v-7.4h3.4z", "#FF0E8F93"))
 
-# Aperçu SVG + logo pour l'interface
+# Aperçu SVG pour l'interface
 def hexa(c): return "#" + c[3:]
-def svg(P, size, bg):
-    s = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}"><defs>'
-    for k, st in (("p", PEARL), ("r", RUBY), ("o", VIOLET)):
-        s += f'<radialGradient id="{k}" cx=".34" cy=".3" r=".85">' + "".join(f'<stop offset="{o}" stop-color="{hexa(c)}"/>' for o, c in st) + '</radialGradient>'
-    if bg: s += '<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#FCF3F7"/><stop offset="1" stop-color="#EFE9FA"/></linearGradient>'
-    s += "</defs>"
-    if bg: s += f'<rect width="{size}" height="{size}" rx="{size*.235:.1f}" fill="url(#g)"/>'
-    for i, (x, y, r) in enumerate(P):
-        s += f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r:.2f}" fill="url(#{"r" if i < 5 else "o" if i == 13 else "p"})"/>'
-    return s + "</svg>\n"
-os.makedirs(os.path.join(HERE, "..", "public"), exist_ok=True)
-open(os.path.join(HERE, "..", "public", "icon.svg"), "w").write(svg(shell(33, 33, 25.5), 66, True))
-open(os.path.join(HERE, "..", "public", "coquille.svg"), "w").write(svg(shell(33, 33, 32), 66, False))
-print("ok")
+v = visage(54, 54, 21.5); v2 = ronde(54, 54, 30.4, 3.05)
+open(os.path.join(HERE, "..", "public", "icon.svg"), "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72"><defs><linearGradient id="g" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFA6C4"/><stop offset=".55" stop-color="#F85C93"/><stop offset="1" stop-color="#DD2F70"/></linearGradient><radialGradient id="p" cx=".34" cy=".3" r=".85">'
+ + "".join(f'<stop offset="{o}" stop-color="{hexa(c)}"/>' for o, c in LAIT) + '</radialGradient></defs><rect x="18" y="18" width="72" height="72" rx="17" fill="url(#g)"/>'
+ + "".join(f'<path fill="#fff" fill-opacity="{1 if i < 3 else .5}" d="{circle(x,y,r)}"/>' for i, (x, y, r) in enumerate(v2)) + f'<path fill="url(#p)" d="{circle(54,54,21.5)}"/>'
+ + "".join(f'<path fill="#FF6B9E" fill-opacity=".5" d="{p}"/>' for p in v["joues"]) + "".join(f'<path fill="#221A2B" d="{p}"/>' for p in v["yeux"]) + "".join(f'<path fill="#fff" d="{p}"/>' for p in v["eclats"])
+ + f'<path fill="none" stroke="#221A2B" stroke-width="{v["trait"]:.2f}" stroke-linecap="round" d="{v["bouche"]}"/></svg>\n')

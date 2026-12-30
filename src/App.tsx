@@ -5,6 +5,7 @@ import { native, onNative, type Insets } from './native/bridge.ts';
 import { back, closeDialog, closeToast, go, guards, navState, openSheet, toast, useNav, type Tab } from './ui/nav.ts';
 import { Btn, Icon, Page, cx } from './ui/kit.tsx';
 import { PearlDefs } from './ui/dial.tsx';
+import { Forme } from './ui/forme.tsx';
 import { Home } from './screens/Home.tsx';
 import { Calendar } from './screens/Calendar.tsx';
 import { Analyses, LinksView, Metric, MoonView, NormsView, PmsView, RecapView } from './screens/Analyses.tsx';
@@ -55,13 +56,14 @@ function Lock({ open }: { open: () => void }) {
     if (s.decoy && h === s.decoy) { native.haptic('success'); switchFile('leurre'); return open(); }
     native.haptic('error'); const n = err + 1; setErr(n); if (n >= 5) { setWait(Date.now() + Math.min(300, 15 * 2 ** (n - 5)) * 1000); setMsg('Trop d’essais, patiente un peu'); } else setMsg('Code incorrect');
   };
-  return <div className="screen" style={{ zIndex: 80, display: 'grid', placeItems: 'center', padding: 'calc(var(--st) + 20px) 24px calc(var(--sb) + 20px)' }}><div className="wash" /><div style={{ position: 'relative', width: '100%' }}><div className="center" style={{ marginBottom: 14 }}><img src="./coquille.svg" width={74} alt="" /></div><PinPad title="Ton code" sub={msg} on={v => void go1(v)} bio={s.bio ? bio : undefined} err={err} /></div></div>;
+  return <div className="screen" style={{ zIndex: 80, display: 'grid', placeItems: 'center', padding: 'calc(var(--st) + 20px) 24px calc(var(--sb) + 20px)' }}><div className="wash" /><div style={{ position: 'relative', width: '100%' }}><div style={{ display: 'grid', placeItems: 'center', marginBottom: 10 }}><Forme n="perle" size={92} /></div><PinPad title="Ton code" sub={msg} on={v => void go1(v)} bio={s.bio ? bio : undefined} err={err} /></div></div>;
 }
 
 export function App() {
   const st = useStore(), nav = useNav(), s = st.settings, [locked, setLocked] = useState(!!s.lock && !!s.pin), [seen, setSeen] = useState<Set<Tab>>(new Set(['home'])), [sys, setSys] = useState(() => native.info().dark);
   const dark = s.theme === 'dark' || (s.theme === 'auto' && sys);
-  useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#000000' : '#F2F2F7'); native.bars(dark); }, [dark]);
+  useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#17151b' : '#ffffff'); native.bars(dark); }, [dark]);
+  useEffect(() => { native.theme(s.theme); }, [s.theme]);
   useEffect(() => { setSeen(o => (o.has(nav.tab) ? o : new Set([...o, nav.tab]))); }, [nav.tab]);
   useEffect(() => { native.secure(s.secure || s.lock); }, [s.secure, s.lock]);
   useEffect(() => {
@@ -86,7 +88,7 @@ export function App() {
   return (
     <div className="app"><PearlDefs />
       {TABS.map(([id, , , C]) => (seen.has(id) || nav.tab === id) && <section key={id} className="screen" hidden={nav.tab !== id} aria-hidden={deep}><Guard k={id}><C /></Guard></section>)}
-      <div className={cx('tabs', deep && 'off')}><nav>{TABS.map(([id, l, ic]) => <button key={id} aria-label={l} aria-current={nav.tab === id ? 'page' : undefined} onClick={() => { native.haptic('tick'); if (navState().tab === id) document.querySelector('.screen:not([hidden]) .scroll')?.scrollTo({ top: 0, behavior: 'smooth' }); else go(id); }}><Icon n={nav.tab === id ? ic.slice(0, -4) : ic} s={24} /><span>{l}</span></button>)}</nav><button className="add" aria-label="Noter" onClick={() => openSheet('log')}><Icon n="Plus" s={26} /></button></div>
+      <div className={cx('tabs', deep && 'off')}><nav>{TABS.map(([id, l, ic]) => <button key={id} aria-label={l} aria-current={nav.tab === id ? 'page' : undefined} onClick={() => { native.haptic('tick'); if (navState().tab === id) document.querySelector('.screen:not([hidden]) .scroll')?.scrollTo({ top: 0, behavior: 'smooth' }); else go(id); }}><Icon n={nav.tab === id ? ic.slice(0, -4) : ic} s={25} /></button>)}</nav><button className="add" aria-label="Noter" onClick={() => openSheet('log')}><Forme n="p-rose" size={64} /><Icon n="Plus" s={25} /></button></div>
       {nav.stack.map(r => { const C = PUSH[r.id]; return C ? <section key={r.key} className={cx('screen pushed', r.out && 'out')} style={{ zIndex: 30 }}><Guard k={r.id}><C p={r.p} /></Guard></section> : null; })}
       {nav.sheets.map(r => { const C = SHEETS[r.id]; return C ? <Guard key={r.key} k={r.id}><C p={r.p} out={r.out} /></Guard> : null; })}
       <Overlay />

@@ -1,7 +1,7 @@
 // Pont avec Android. Dans un navigateur, des équivalents simples permettent de développer et de tester.
 interface Native {
   load(name: string): string; save(name: string, text: string): void; events(): string; wipe(): void; pref(k: string, v: string): void;
-  info(): string; takeRoute(): string; ready(): void; bars(dark: boolean): void; secure(on: boolean): void; keepOn(on: boolean): void;
+  info(): string; takeRoute(): string; ready(): void; bars(dark: boolean): void; theme(mode: string): void; secure(on: boolean): void; keepOn(on: boolean): void;
   haptic(kind: string): void; vibrate(json: string): void; bio(title: string): void; schedule(json: string): void; cancel(group: string): void; notify(json: string): void;
   askNotifications(): void; settings(which: string): void; open(url: string): void; share(json: string): void; exportFile(name: string, mime: string, b64: string): void;
   importFile(): void; print(html: string, title: string): void; setIcon(name: string): void; http(id: string, url: string): void; checkUpdate(): void; installUpdate(meta: string): void;
@@ -31,6 +31,8 @@ export const native = {
   takeRoute: () => (N ? N.takeRoute() : ''),
   ready: () => N?.ready(),
   bars: (dark: boolean) => N?.bars(dark),
+  /** L'écran de lancement suit le thème choisi dans l'app. */
+  theme: (m: 'auto' | 'light' | 'dark') => N?.theme(m),
   secure: (on: boolean) => N?.secure(on),
   keepOn: (on: boolean) => N?.keepOn(on),
   haptic: (k: 'tick' | 'light' | 'success' | 'error' | 'heavy' = 'light') => { if (N) N.haptic(k); },

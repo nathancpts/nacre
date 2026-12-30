@@ -1,0 +1,38 @@
+// Les formes de Nacre : sculptures 3D rendues avec Blender (sources dans design/formes.py), une par moment du cycle.
+import type { CSSProperties } from 'react';
+import type { Model } from '../core/model.ts';
+import type { DayLog } from '../core/types.ts';
+
+export type Teinte = 'rose' | 'corail' | 'abricot' | 'soleil' | 'menthe' | 'ciel' | 'lilas' | 'nuit' | 'brume';
+export type FormeId = 'perle' | 'goutte' | 'nautile' | 'galets' | 'fleur' | 'bouton' | 'capsule' | 'anneau' | 'ruban' | 'coeur1' | 'coeur2' | 'coeur3' | `p-${Teinte}`;
+export const Forme = ({ n, size, style, className }: { n: FormeId; size?: number | string; style?: CSSProperties; className?: string }) => <img src={`./formes/${n}.webp`} width={size as number} height={size as number} alt="" draggable={false} decoding="async" className={className} style={{ display: 'block', ...style }} />;
+
+/* ---------- Une émotion, une perle ---------- */
+export const MOOD: Record<string, Teinte> = {
+  calm: 'menthe', happy: 'rose', joyful: 'soleil', confident: 'abricot', loving: 'corail', grateful: 'soleil', sensitive: 'lilas', sad: 'ciel', anxious: 'nuit', irritable: 'corail', angry: 'corail', swings: 'lilas', overwhelmed: 'abricot', guilty: 'nuit', empty: 'brume', flat: 'brume', dark: 'nuit',
+};
+export const Orb = ({ t, size = 40, style }: { t: Teinte; size?: number; style?: CSSProperties }) => <Forme n={`p-${t}`} size={size} style={{ flex: 'none', ...style }} />;
+/** L'émotion principale d'une journée. */
+export const moodOf = (l?: DayLog) => l?.sel.mood?.find(x => MOOD[x]) ?? null;
+/** Fonds clairs assortis aux perles. */
+export const LUEUR: Record<Teinte, string> = { rose: '#fdeaf0,#fad3df', corail: '#fdece6,#f9d4c9', abricot: '#fef2e4,#fbdfc2', soleil: '#fdf6de,#f8e6b0', menthe: '#e8f6ef,#cdeadd', ciel: '#e9f2fd,#cfe0f8', lilas: '#f2ecfd,#ded0f8', nuit: '#ebedf9,#ccd1ee', brume: '#f5f3f7,#e2dde8' };
+export const lueur = (t: Teinte, a = 150) => { const [x, y] = LUEUR[t].split(','); return `linear-gradient(${a}deg, ${x}, ${y})`; };
+
+/* ---------- Quelle forme, quel jour ? ---------- */
+export interface Scene { f: FormeId; t: Teinte }
+export function scene(m: Model, d: number): Scene {
+  const i = m.info(d);
+  if (m.mode === 'pregnant') return { f: 'coeur2', t: 'corail' };
+  if (!m.cur) return { f: 'anneau', t: 'rose' };
+  if (i.real || (i.pred && d > m.today)) return { f: 'goutte', t: 'rose' };
+  if (m.mode === 'hormonal') return { f: m.pack ? 'capsule' : 'perle', t: 'lilas' };
+  if (m.late > 0 && d > m.today - m.late && d <= m.today) return { f: 'perle', t: 'brume' };
+  switch (i.phase) {
+    case 'follicular': return { f: 'bouton', t: 'ciel' };
+    case 'fertile': return m.fertility ? { f: 'fleur', t: 'menthe' } : { f: 'bouton', t: 'ciel' };
+    case 'ovulation': return { f: 'perle', t: 'lilas' };
+    case 'luteal': return { f: 'nautile', t: 'abricot' };
+    case 'pms': return { f: 'galets', t: 'lilas' };
+    default: return { f: 'perle', t: 'brume' };
+  }
+}

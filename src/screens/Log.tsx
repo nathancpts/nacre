@@ -12,7 +12,7 @@ import { Body } from '../ui/body.tsx';
 import { Btn, Chip, Icon, Range, Seg, Sheet, Stepper, cx, vars, color } from '../ui/kit.tsx';
 import { closeSheet, go, openSheet, toast } from '../ui/nav.ts';
 import { MedChecks } from './modules.tsx';
-import { Face, MOOD } from '../ui/perle.tsx';
+import { MOOD, Orb, type Teinte } from '../ui/forme.tsx';
 
 /** Catégories utiles à cette personne : âge, objectif, grossesse, préférences. */
 export function visible(st: State): Cat[] {
@@ -36,8 +36,8 @@ export function favCats(st: State): string[] {
   return [...new Set(l)].slice(0, 11);
 }
 
-const FACES: [number, string][] = [[1, 'Très mal'], [2, 'Mal'], [3, 'Moyen'], [4, 'Bien'], [5, 'Très bien']];
-const Faces = ({ v, set, c, l }: { v?: number; set: (n: number | undefined) => void; c: string; l: string }) => <div style={vars({ '--c': color(c) })}><p className="small muted" style={{ margin: '14px 0 8px' }}>{l}</p><div className="face">{FACES.map(([n, t]) => <button key={n} aria-label={t} aria-pressed={v === n} onClick={() => { native.haptic('tick'); set(v === n ? undefined : n); }}><Face id={'q' + n} size={50} /></button>)}</div></div>;
+const FACES: [number, string, Teinte][] = [[1, 'Très mal', 'nuit'], [2, 'Mal', 'ciel'], [3, 'Moyen', 'brume'], [4, 'Bien', 'menthe'], [5, 'Très bien', 'soleil']];
+const Faces = ({ v, set, c, l }: { v?: number; set: (n: number | undefined) => void; c: string; l: string }) => <div style={vars({ '--c': color(c) })}><p className="small muted" style={{ margin: '14px 0 8px' }}>{l}</p><div className="face">{FACES.map(([n, t, k]) => <button key={n} aria-label={t} aria-pressed={v === n} onClick={() => { native.haptic('tick'); set(v === n ? undefined : n); }}><Orb t={k} size={46} />{t}</button>)}</div></div>;
 
 function Head({ c, extra }: { c: { ic: string; l: string; color: string; why?: string }; extra?: React.ReactNode }) {
   const [why, set] = useState(false);
@@ -72,7 +72,7 @@ function CatBlock({ c, d, st }: { c: Cat; d: number; st: State }) {
     <div className="card" id={'cat-' + c.id}><Head c={c} />
       {c.id === 'pain' && <><div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 12 }}><Range label="Intensité de la douleur" v={n.pain ?? 0} c="pain" set={v => { setNum(d, 'pain', v || undefined); }} /><span className="num" style={{ fontSize: 22, minWidth: 27, textAlign: 'right' }}>{n.pain ?? 0}</span></div></>}
       {c.id === 'sleep' && <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}><span>Durée</span><Stepper v={n.sleep ?? 0} min={0} max={900} step={15} f={v => (v ? dur(v) : '–')} set={v => setNum(d, 'sleep', !n.sleep ? (v > 0 ? 450 : undefined) : v || undefined)} /></div>}
-      {c.id === 'mood' ? <><div className={cx('moods', sel.length > 0 && 'any')}>{items.filter(i => MOOD[i.id] && i.id !== 'dark').map(i => <button key={i.id} aria-pressed={sel.includes(i.id)} onClick={() => { native.haptic('tick'); toggleItem(d, c.id, i.id); }}><Face id={i.id} size={54} />{i.l}</button>)}</div><div className="chips" style={{ marginTop: 16 }}>{items.filter(i => !MOOD[i.id] || i.id === 'dark').map(i => <Chip key={i.id} c={c.color} warn={i.warn} on={sel.includes(i.id)} set={() => toggleItem(d, c.id, i.id)}>{i.l}</Chip>)}</div></>
+      {c.id === 'mood' ? <><div className={cx('moods', sel.length > 0 && 'any')}>{items.filter(i => MOOD[i.id] && i.id !== 'dark').map(i => <button key={i.id} aria-pressed={sel.includes(i.id)} onClick={() => { native.haptic('tick'); toggleItem(d, c.id, i.id); }}><Orb t={MOOD[i.id]} size={52} />{i.l}</button>)}</div><div className="chips" style={{ marginTop: 16 }}>{items.filter(i => !MOOD[i.id] || i.id === 'dark').map(i => <Chip key={i.id} c={c.color} warn={i.warn} on={sel.includes(i.id)} set={() => toggleItem(d, c.id, i.id)}>{i.l}</Chip>)}</div></>
         : <div className="chips">{items.map(i => <Chip key={i.id} c={c.color} warn={i.warn} on={sel.includes(i.id)} set={() => toggleItem(d, c.id, i.id)}>{i.l}</Chip>)}</div>}
       {c.id === 'pain' && <button className="link small" style={{ paddingTop: 14, display: 'flex', gap: 6, alignItems: 'center' }} onClick={() => openSheet('body', { d })}><Icon n="PersonArmsSpread" s={18} />{l?.zones ? `Carte de la douleur : ${plural(Object.keys(l.zones).length, 'zone')}` : 'Montrer où sur le corps'}</button>}
       {c.id === 'sleep' && <Faces l="Qualité" c="sleep" v={n.sleepq} set={v => setNum(d, 'sleepq', v)} />}

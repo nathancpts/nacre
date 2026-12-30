@@ -119,6 +119,18 @@ final class Bridge {
         a.runOnUiThread(() -> a.bars(dark));
     }
 
+    /** Thème choisi dans l'app : Android l'applique aussi à l'écran de lancement (Android 12 et plus). */
+    @JavascriptInterface
+    public void theme(String mode) {
+        if (Build.VERSION.SDK_INT < 31) return;
+        try {
+            android.app.UiModeManager m = a.getSystemService(android.app.UiModeManager.class);
+            m.setApplicationNightMode("dark".equals(mode) ? android.app.UiModeManager.MODE_NIGHT_YES : "light".equals(mode) ? android.app.UiModeManager.MODE_NIGHT_NO : android.app.UiModeManager.MODE_NIGHT_AUTO);
+        } catch (RuntimeException e) {
+            android.util.Log.w("Nacre", "theme", e);
+        }
+    }
+
     @JavascriptInterface
     public void secure(boolean on) {
         a.runOnUiThread(() -> {

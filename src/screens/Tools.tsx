@@ -16,7 +16,7 @@ import { native } from '../native/bridge.ts';
 import { AlertCard, Proof, Sources, Wx } from '../ui/bits.tsx';
 import { Cols } from '../ui/charts.tsx';
 import { Btn, Card, Chip, Empty, H2, Icon, Page, Range, Row, Seg, Sheet, Stepper, Tile, cx, hue, useNow, vars } from '../ui/kit.tsx';
-import { Perle, persona } from '../ui/perle.tsx';
+import { Forme } from '../ui/forme.tsx';
 import { ask, closeSheet, go, openSheet, toast } from '../ui/nav.ts';
 import { DatePick } from './Onboarding.tsx';
 import { WeatherStrip } from './Home.tsx';
@@ -43,7 +43,7 @@ export const TOOLS: Record<string, { l: string; d: string; ic: string; c: string
 };
 export const ToolTile = ({ id }: { id: string }) => { const t = TOOLS[id]; return <button className="tool" style={hue(t.c)} onClick={() => go(id)}><span className="tile"><Icon n={t.ic} s={22} /></span><span><strong>{t.l}</strong><small>{t.d}</small></span></button>; };
 /** Le grand bouton « J'ai mal », toujours au même endroit. */
-export const SosCard = () => <button className="sos" onClick={() => go('sos')}><strong>J’ai mal</strong><small>Respiration guidée, chaleur, positions</small><span className="go"><Icon n="Play" s={21} /></span><Perle kind="goutte" tone="rose" eyes="worried" mouth="o" size={182} still shadow={false} look={[-0.6, -0.2]} /></button>;
+export const SosCard = () => <button className="sos" onClick={() => go('sos')}><strong>J’ai mal</strong><small>Respiration guidée, chaleur, positions</small><span className="go"><Icon n="Play" s={21} /></span><Forme n="p-rose" size={196} /></button>;
 
 export function todayTools(st: State, m: Model): string[] {
   const l: string[] = [], i = m.info(m.today), w = m.mode === 'cycle' ? outlook(st, m, m.today) : null;
@@ -83,7 +83,7 @@ export function Sos() {
   const left = 5 - (sec % 5), big = on ? (ph === 0 ? 'Inspire' : 'Souffle') : 'Respire avec moi';
   return <Page title="J’ai mal" large={false} wash>
     <div className="center" style={{ paddingTop: 10 }}><p className="muted" style={{ fontSize: 17 }}>{big}</p><p style={{ fontSize: 40, fontWeight: 600, letterSpacing: '-.03em', lineHeight: 1.1 }}>{on ? `${left} ${left > 1 ? 'secondes' : 'seconde'}` : 'Tu n’es pas seule'}</p></div>
-    <div style={{ display: 'grid', placeItems: 'center', height: 316 }}><button className="breathe" aria-label={on ? 'Arrêter la respiration' : 'Commencer la respiration'} onClick={() => { setSec(0); setOn(!on); }} style={{ width: 210, height: 210, transform: `translateY(${on && ph === 0 ? -4 : 8}px) scale(${on ? (ph === 0 ? 1.34 : 0.86) : 1.08})`, transition: `transform ${on ? 5 : 0.6}s cubic-bezier(.4,.05,.5,1)` }}><Perle kind="perle" tone="rose" eyes={on ? 'closed' : 'open'} mouth={on ? (ph === 0 ? 'tiny' : 'o') : 'smile'} size="100%" still={on} shadow={false} /></button></div>
+    <div style={{ display: 'grid', placeItems: 'center', height: 316 }}><button className="breathe" aria-label={on ? 'Arrêter la respiration' : 'Commencer la respiration'} onClick={() => { setSec(0); setOn(!on); }} style={{ width: 210, height: 210, transform: `translateY(${on && ph === 0 ? -4 : 8}px) scale(${on ? (ph === 0 ? 1.34 : 0.86) : 1.08})`, transition: `transform ${on ? 5 : 0.6}s cubic-bezier(.4,.05,.5,1)` }}><Forme n="p-rose" size="100%" /></button></div>
     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 22 }}><button className="ib" aria-label="Bruit doux" aria-pressed={noise} style={{ width: 58, height: 58, background: noise ? 'var(--ink)' : undefined, color: noise ? 'var(--bg)' : undefined }} onClick={() => { native.haptic('light'); setNoise(!noise); }}><Icon n="SpeakerHigh" s={24} /></button><button aria-label={on ? 'Pause' : 'Commencer'} style={{ width: 78, height: 78, borderRadius: 99, background: 'var(--ink)', color: 'var(--bg)', display: 'grid', placeItems: 'center' }} onClick={() => { native.haptic('light'); setSec(0); setOn(!on); }}><Icon n={on ? 'Pause' : 'Play'} s={30} /></button><button className="ib" aria-label="Montrer où ça fait mal" style={{ width: 58, height: 58 }} onClick={() => openSheet('body', { d: m.today })}><Icon n="PersonArmsSpread" s={24} /></button></div>
     <p className="center muted small" style={{ margin: '16px 26px 0' }}>{on ? 'Le téléphone vibre au rythme : pose-le sur ton ventre et ferme les yeux.' : 'Cinq secondes pour inspirer, cinq pour souffler.'}</p>
     <div className="card mt2"><div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}><strong>Ma douleur maintenant</strong><span className="num" style={{ fontSize: 22 }}>{lvl}</span></div><Range label="Douleur maintenant" v={lvl} set={setLvl} c="pain" /></div>
