@@ -1,0 +1,1509 @@
+{
+ "version": 1,
+ "updated": "2026-12-30",
+ "articles": [
+  {
+   "id": "protections-remboursees",
+   "kind": "Nouveauté",
+   "title": "Culottes et coupes menstruelles remboursées",
+   "deck": "Depuis le 1er octobre 2026, l’Assurance maladie rembourse les protections réutilisables aux moins de 26 ans et aux bénéficiaires de la C2S.",
+   "date": "2026-10-01",
+   "tags": [
+    "règles",
+    "protections",
+    "droits"
+   ],
+   "cover": {
+    "v": "60 %",
+    "l": "remboursés avant 26 ans"
+   },
+   "key": [
+    "Moins de 26 ans : 60 % remboursés, le reste souvent couvert par la mutuelle.",
+    "Complémentaire santé solidaire : pris en charge en totalité, à tout âge.",
+    "Deux produits par an, achetés en pharmacie, parmi les marques agréées."
+   ],
+   "body": [
+    {
+     "h": "Ce qui est concerné",
+     "p": "Les culottes et les coupes menstruelles réutilisables inscrites sur la liste officielle. Une culotte remboursée ne peut pas être vendue plus de 19 €."
+    },
+    {
+     "h": "Comment faire",
+     "p": "Achète en pharmacie avec ta carte Vitale. Pas besoin de condition de ressources avant 26 ans. Le site ameli.fr donne la liste des marques acceptées."
+    },
+    {
+     "h": "Une longue attente",
+     "p": "La mesure avait été annoncée en mars 2023 puis votée dans le budget 2024. Environ 6,7 millions de personnes peuvent en profiter."
+    }
+   ],
+   "charts": [
+    {
+     "t": "split",
+     "title": "Avant 26 ans, qui paie quoi ?",
+     "parts": [
+      {
+       "l": "Assurance maladie",
+       "v": 60
+      },
+      {
+       "l": "Mutuelle ou toi",
+       "v": 40
+      }
+     ]
+    }
+   ],
+   "limits": "Peu de marques étaient référencées au lancement : la liste s’allonge au fil des mois.",
+   "you": "Moins de 26 ans ? Ajoute tes culottes ou ta coupe dans « Mes protections » : l’app calcule ce que tu économises.",
+   "source": {
+    "l": "Service-Public.fr",
+    "url": "https://www.service-public.gouv.fr/particuliers/actualites/A18883"
+   },
+   "checks": [
+    {
+     "l": "Service-Public.fr",
+     "url": "https://www.service-public.gouv.fr/particuliers/actualites/A18883?lang=fr",
+     "k": "site officiel",
+     "c": "Date d’entrée en vigueur et personnes concernées"
+    },
+    {
+     "l": "Ministère de la Santé",
+     "url": "https://sante.gouv.fr/soins-et-maladies/autres-produits-de-sante/article/precarite-menstruelle-prise-en-charge-des-protections-periodiques-reutilisables",
+     "k": "site officiel",
+     "c": "Prise en charge par l’Assurance maladie depuis le 1er octobre 2026"
+    },
+    {
+     "l": "Vidal",
+     "url": "https://www.vidal.fr/actualites/38360-prise-en-charge-des-culottes-et-coupes-menstruelles-8-produits-ont-des-codes-individuels-lppr.html",
+     "k": "revue professionnelle",
+     "c": "Taux de 60 %, coupes et culottes"
+    },
+    {
+     "l": "Forum Ameli",
+     "url": "https://forum-assures.ameli.fr/questions/3758549",
+     "k": "Assurance maladie",
+     "c": "Deux produits par an, 60 % avant 26 ans"
+    }
+   ],
+   "confidence": "élevée",
+   "read": 2,
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "sopk-pmos",
+   "kind": "Nouveauté",
+   "title": "Le SOPK change de nom",
+   "deck": "Depuis mai 2026, les spécialistes parlent de PMOS. L’ancien nom faisait croire à des kystes qui n’existent pas.",
+   "date": "2026-05-12",
+   "tags": [
+    "sopk",
+    "fertilité",
+    "hormones"
+   ],
+   "cover": {
+    "v": "1 sur 8",
+    "l": "femmes concernées"
+   },
+   "key": [
+    "Nouveau nom international : syndrome ovarien polyendocrine et métabolique, PMOS en anglais.",
+    "Ton diagnostic et tes traitements ne changent pas.",
+    "Le mot « polykystique » disparaît, car il n’y a pas plus de kystes anormaux que chez les autres femmes."
+   ],
+   "body": [
+    {
+     "h": "Pourquoi changer",
+     "p": "L’ancien nom mettait l’accent sur les ovaires et sur des « kystes » vus à l’échographie. En réalité, ce sont des follicules bloqués, et le trouble touche aussi l’insuline, le poids, la peau et le moral. Ce malentendu retardait le diagnostic."
+    },
+    {
+     "h": "Comment ça s’est décidé",
+     "p": "Le vote a réuni 56 organisations et plus de 14 000 réponses de patientes et de soignants, dans toutes les régions du monde. Le résultat est paru dans The Lancet."
+    },
+    {
+     "h": "Et maintenant",
+     "p": "Les deux noms vont cohabiter un moment. Sur une ordonnance ou un compte rendu, tu verras encore SOPK pendant des années."
+    }
+   ],
+   "charts": [
+    {
+     "t": "people",
+     "title": "Femmes concernées",
+     "n": 8,
+     "on": 1,
+     "l": "1 femme sur 8 vit avec un PMOS, soit plus de 170 millions dans le monde"
+    }
+   ],
+   "limits": "La traduction française officielle peut encore évoluer. La part de femmes touchées varie de 10 à 13 % selon les critères utilisés.",
+   "you": "Cycles longs, acné tenace, poils plus nombreux : parles-en, même si on t’a déjà dit que « tes ovaires vont bien » à l’échographie.",
+   "source": {
+    "l": "The Lancet, 12 mai 2026",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/42119588/"
+   },
+   "checks": [
+    {
+     "l": "PubMed, article du Lancet",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/42119588/",
+     "k": "étude",
+     "c": "Nouveau nom, 1 femme sur 8, 56 organisations, 14 360 réponses"
+    },
+    {
+     "l": "Université Monash",
+     "url": "https://www.monash.edu/news/articles/polyendocrine-metabolic-ovarian-syndrome-new-name-to-improve-diagnosis-and-care-of-condition-affecting-170-million-women-worldwide",
+     "k": "institution",
+     "c": "170 millions de femmes, pas plus de kystes anormaux"
+    },
+    {
+     "l": "Endocrine Society",
+     "url": "https://www.endocrine.org/news-and-advocacy/news-room/2026/pcos-name-change",
+     "k": "société savante",
+     "c": "Nouveau nom et chiffre d’une femme sur huit"
+    },
+    {
+     "l": "Yale Medicine",
+     "url": "https://www.yalemedicine.org/news/pcos-is-renamed-pmos",
+     "k": "hôpital",
+     "c": "Le diagnostic reste le même, l’ancien nom restera sur les papiers"
+    }
+   ],
+   "confidence": "élevée",
+   "read": 3,
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "covid-cycle",
+   "kind": "Étude",
+   "title": "Covid et règles : le moment de l’infection compte",
+   "deck": "Toute récente : chez 671 femmes, être infectée à l’ovulation est associé à des troubles moins durables.",
+   "date": "2026-12-24",
+   "tags": [
+    "règles",
+    "covid",
+    "étude récente"
+   ],
+   "cover": {
+    "v": "671",
+    "l": "femmes interrogées"
+   },
+   "key": [
+    "Étude espagnole publiée le 24 décembre 2026.",
+    "Les troubles durent moins longtemps après une infection à l’ovulation qu’après une infection en première partie de cycle.",
+    "Une seule étude, par questionnaire : à confirmer."
+   ],
+   "body": [
+    {
+     "h": "Ce qui a été fait",
+     "p": "Les chercheuses ont interrogé des femmes sans contraception hormonale dont les règles avaient changé après un Covid. Elles ont comparé la durée des troubles selon la phase du cycle au moment de l’infection."
+    },
+    {
+     "h": "Pourquoi c’est intéressant",
+     "p": "Les hormones modifient l’immunité. Tenir compte du cycle pourrait mieux expliquer pourquoi certaines femmes se remettent plus vite."
+    },
+    {
+     "h": "À prendre avec prudence",
+     "p": "Les réponses reposent sur la mémoire, et toutes les participantes avaient déjà eu des troubles."
+    }
+   ],
+   "charts": [],
+   "limits": "Une seule équipe, pas encore de confirmation indépendante. Les trois références ci-dessous décrivent le même travail.",
+   "you": "Après une infection, quelques cycles décalés sont fréquents. Au-delà de trois mois, consulte.",
+   "source": {
+    "l": "Women’s Health, 24 décembre 2026",
+    "url": "https://journals.sagepub.com/doi/10.1177/17455057261514614"
+   },
+   "checks": [
+    {
+     "l": "Article original, Women’s Health",
+     "url": "https://journals.sagepub.com/doi/10.1177/17455057261514614",
+     "k": "étude",
+     "c": "Résultat principal et méthode"
+    },
+    {
+     "l": "PubMed",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/43239744/",
+     "k": "index scientifique",
+     "c": "671 femmes en Espagne"
+    },
+    {
+     "l": "LifeScience.net",
+     "url": "https://www.lifescience.net/publications/2371498/menstrual-cycle-phase-and-the-persistence-of-menst/",
+     "k": "index scientifique",
+     "c": "Date et résumé de la publication"
+    }
+   ],
+   "confidence": "à confirmer",
+   "read": 2,
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "depression-cycle",
+   "kind": "Étude",
+   "title": "Dépression : quand les règles pèsent sur le moral",
+   "deck": "Environ deux femmes dépressives sur trois disent aller plus mal dans les jours avant leurs règles.",
+   "date": "2024-08-08",
+   "tags": [
+    "humeur",
+    "spm",
+    "médicaments"
+   ],
+   "cover": {
+    "v": "2 sur 3",
+    "l": "vont plus mal avant les règles"
+   },
+   "key": [
+    "Ce phénomène a un nom : l’exacerbation prémenstruelle.",
+    "Il est différent du TDPM, où l’humeur redevient normale après les règles.",
+    "Noter son humeur chaque jour aide le médecin à ajuster le traitement."
+   ],
+   "body": [
+    {
+     "h": "Ce que disent les études",
+     "p": "Dans un grand essai américain sur la dépression, 66 % des 821 femmes suivies signalaient une aggravation avant les règles. Une autre analyse, sur 433 femmes, trouve 64 %, dans les cinq à dix jours qui précèdent."
+    },
+    {
+     "h": "Pourquoi c’est utile de le savoir",
+     "p": "Une rechute « sans raison » peut avoir un calendrier. Repérer ces jours permet de s’entourer, d’alléger son agenda et d’en parler."
+    },
+    {
+     "h": "La bonne nouvelle",
+     "p": "Dans cet essai, l’aggravation avant les règles ne rendait pas l’antidépresseur moins efficace."
+    }
+   ],
+   "charts": [
+    {
+     "t": "bars",
+     "title": "Femmes dépressives qui se sentent plus mal avant les règles",
+     "unit": "%",
+     "max": 100,
+     "rows": [
+      {
+       "l": "Essai STAR*D, 821 femmes",
+       "v": 66,
+       "hi": true
+      },
+      {
+       "l": "Analyse sur 433 femmes",
+       "v": 64
+      }
+     ]
+    }
+   ],
+   "limits": "Ces chiffres reposent sur les souvenirs des patientes. Quand on demande de noter l’humeur chaque jour, l’effet moyen est plus modeste et varie beaucoup d’une femme à l’autre.",
+   "you": "Active « Humeur » en tête de ton résumé. Et si des idées noires arrivent, appelle le 3114, gratuit, jour et nuit.",
+   "source": {
+    "l": "Revue 2024, Frontiers in Psychiatry",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11338788"
+   },
+   "checks": [
+    {
+     "l": "Analyse STAR*D (PMC3634137)",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3634137",
+     "k": "étude",
+     "c": "545 femmes sur 821, soit 66 %, réponse au traitement inchangée"
+    },
+    {
+     "l": "Université VCU",
+     "url": "https://news.vcu.edu/article/vcu_researchers_identify_fluctuations_in_depressive_symptoms",
+     "k": "institution",
+     "c": "64 % de 433 femmes, cinq à dix jours avant"
+    },
+    {
+     "l": "Revue 2024 (PMC11338788)",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11338788",
+     "k": "synthèse",
+     "c": "Définition et différence avec le TDPM"
+    },
+    {
+     "l": "Étude en population, Illinois",
+     "url": "https://experts.umn.edu/en/publications/premenstrual-exacerbation-of-depressive-disorders-in-a-community-/",
+     "k": "étude",
+     "c": "Effet plus modeste quand l’humeur est notée chaque jour"
+    }
+   ],
+   "confidence": "élevée",
+   "read": 3,
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "pilule-cancer",
+   "kind": "Repère",
+   "title": "Pilule et cancers : le vrai bilan",
+   "deck": "Elle augmente un peu deux cancers et en diminue trois. Voici les chiffres, sans dramatiser ni minimiser.",
+   "date": "2026-12-30",
+   "tags": [
+    "contraception",
+    "cancer",
+    "pilule"
+   ],
+   "cover": {
+    "v": "+2 / −3",
+    "l": "cancers favorisés ou évités"
+   },
+   "key": [
+    "Sein : environ 20 % de risque relatif en plus pendant l’utilisation, qui s’efface après l’arrêt.",
+    "Col : le risque augmente avec les années de prise, mais vaccin et dépistage changent tout.",
+    "Ovaire, endomètre, côlon : risque nettement réduit, parfois pendant des décennies."
+   ],
+   "body": [
+    {
+     "h": "Lire un pourcentage",
+     "p": "Un risque relatif de +20 % ne veut pas dire 20 femmes sur 100. Avant 35 ans, le cancer du sein est rare : +20 % d’un petit nombre reste un petit nombre. Il pèse davantage avec l’âge."
+    },
+    {
+     "h": "Ce qui fait monter le risque",
+     "p": "Pour le sein, l’utilisation en cours ou récente. Dix ans après l’arrêt, le surrisque n’est plus visible. Pour le col, la durée : il double après dix ans de prise."
+    },
+    {
+     "h": "Ce qui protège",
+     "p": "La protection contre le cancer de l’ovaire atteint 30 à 50 % et peut durer trente ans après l’arrêt. Elle existe aussi chez les femmes porteuses d’une mutation BRCA."
+    }
+   ],
+   "charts": [
+    {
+     "t": "diverge",
+     "title": "Risque relatif chez les utilisatrices",
+     "unit": "%",
+     "rows": [
+      {
+       "l": "Col, plus de 10 ans",
+       "v": 100
+      },
+      {
+       "l": "Col, 5 à 9 ans",
+       "v": 60
+      },
+      {
+       "l": "Sein",
+       "v": 20
+      },
+      {
+       "l": "Col, moins de 5 ans",
+       "v": 10
+      },
+      {
+       "l": "Côlon et rectum",
+       "v": -18,
+       "note": "15 à 20 %"
+      },
+      {
+       "l": "Endomètre",
+       "v": -30,
+       "note": "au moins 30 %"
+      },
+      {
+       "l": "Ovaire",
+       "v": -40,
+       "note": "30 à 50 %"
+      }
+     ]
+    }
+   ],
+   "limits": "Ces chiffres concernent les pilules combinées. Les données sur les progestatifs seuls sont moins nombreuses. Ce sont des moyennes : ton âge et ta famille comptent.",
+   "you": "Cancer du sein dans ta famille proche ? Dis-le avant de choisir une contraception hormonale. Et garde tes dates de dépistage du col à jour.",
+   "source": {
+    "l": "National Cancer Institute (États-Unis)",
+    "url": "https://www.cancer.gov/about-cancer/causes-prevention/risk/hormones/oral-contraceptives-fact-sheet"
+   },
+   "checks": [
+    {
+     "l": "National Cancer Institute, fiche complète",
+     "url": "https://www.cancer.gov/about-cancer/causes-prevention/risk/hormones/oral-contraceptives-fact-sheet",
+     "k": "institution",
+     "c": "Tous les pourcentages de cet article"
+    },
+    {
+     "l": "Mørch, New England Journal of Medicine 2017",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Morch+hormonal+contraception+breast+cancer+2017",
+     "k": "étude citée par le NCI",
+     "c": "Sein : environ +20 % en cours d’utilisation"
+    },
+    {
+     "l": "Smith, The Lancet 2003",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Smith+cervical+cancer+hormonal+contraceptives+systematic+review+2003",
+     "k": "étude citée par le NCI",
+     "c": "Col : le risque suit la durée d’utilisation"
+    },
+    {
+     "l": "Havrilesky 2013 et Michels 2018",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/?term=oral+contraceptive+use+ovarian+endometrial+cancer+Michels+2018",
+     "k": "études citées par le NCI",
+     "c": "Ovaire et endomètre : protection durable"
+    }
+   ],
+   "confidence": "élevée",
+   "read": 4,
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "glp1-pilule",
+   "kind": "Tendance",
+   "title": "Mounjaro, Ozempic : attention à la pilule",
+   "deck": "Ces traitements peuvent faire revenir l’ovulation, et l’un d’eux rend la pilule moins fiable.",
+   "date": "2025-06-05",
+   "tags": [
+    "contraception",
+    "médicaments",
+    "fertilité",
+    "poids"
+   ],
+   "cover": {
+    "v": "4 semaines",
+    "l": "de préservatif après chaque hausse"
+   },
+   "key": [
+    "Avec le tirzépatide (Mounjaro), la pilule est moins bien absorbée au début et à chaque augmentation de dose.",
+    "Le sémaglutide (Ozempic, Wegovy) n’a pas montré cet effet.",
+    "Aucun de ces traitements ne se prend pendant la grossesse."
+   ],
+   "body": [
+    {
+     "h": "Deux effets qui s’additionnent",
+     "p": "Ces médicaments ralentissent l’estomac, ce qui gêne l’absorption d’un comprimé. En parallèle, la perte de poids peut relancer des ovulations absentes depuis longtemps, par exemple en cas de SOPK."
+    },
+    {
+     "h": "La consigne",
+     "p": "L’agence britannique et les spécialistes de la contraception recommandent une méthode barrière, ou une méthode non orale, pendant quatre semaines après le début du tirzépatide et après chaque hausse de dose."
+    },
+    {
+     "h": "Avant une grossesse",
+     "p": "Il faut arrêter à l’avance : un mois pour le tirzépatide, jusqu’à deux mois pour d’autres."
+    }
+   ],
+   "charts": [
+    {
+     "t": "steps",
+     "title": "Mounjaro et pilule : quand ajouter un préservatif",
+     "rows": [
+      {
+       "l": "Début du traitement",
+       "d": "Préservatif pendant 4 semaines",
+       "hi": true
+      },
+      {
+       "l": "Dose stable",
+       "d": "La pilule suffit de nouveau"
+      },
+      {
+       "l": "Hausse de dose",
+       "d": "Encore 4 semaines",
+       "hi": true
+      },
+      {
+       "l": "Projet bébé",
+       "d": "Arrêt au moins 1 mois avant, avec ton médecin"
+      }
+     ]
+    }
+   ],
+   "limits": "Les preuves viennent surtout d’études d’absorption, avec peu de données sur les grossesses réellement survenues.",
+   "you": "Tu prends un de ces traitements ? Ajoute-le dans « Mes traitements » : l’app te rappellera ces quatre semaines.",
+   "source": {
+    "l": "CoSRH, spécialistes britanniques de la contraception",
+    "url": "https://www.cosrh.org/Common/Uploaded%20files/documents/Guidance%20on%20oral%20contraceptive%20use%20with%20GLP-1%20agonists%20tirzepatide%20and%20semaglutide.pdf"
+   },
+   "checks": [
+    {
+     "l": "CoSRH, avis technique",
+     "url": "https://www.cosrh.org/Common/Uploaded%20files/documents/Guidance%20on%20oral%20contraceptive%20use%20with%20GLP-1%20agonists%20tirzepatide%20and%20semaglutide.pdf",
+     "k": "société savante",
+     "c": "4 semaines, arrêt un mois avant, sémaglutide non concerné"
+    },
+    {
+     "l": "The Pharmaceutical Journal",
+     "url": "https://pharmaceutical-journal.com/article/news/mhra-urges-women-taking-weight-loss-drugs-urged-to-use-effective-contraception",
+     "k": "revue professionnelle",
+     "c": "Consigne de l’agence britannique du 5 juin 2025"
+    },
+    {
+     "l": "NHS Grampian, fiche GLP-1",
+     "url": "https://www.communitypharmacy.scot.nhs.uk/nhs-grampian/wp-content/uploads/sites/10/CEU-statement-GLP-1-agonists-and-contraception.pdf",
+     "k": "hôpital public",
+     "c": "Contraception recommandée avec tous les GLP-1"
+    },
+    {
+     "l": "Université du Cap",
+     "url": "https://mic.uct.ac.za/node/547479",
+     "k": "institution",
+     "c": "Mécanisme : vidange de l’estomac ralentie"
+    }
+   ],
+   "confidence": "élevée",
+   "read": 3,
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "paracetamol-grossesse",
+   "kind": "Étude",
+   "title": "Paracétamol enceinte : pas de lien avec l’autisme",
+   "deck": "La plus solide synthèse à ce jour, 43 études, ne retrouve pas de risque accru d’autisme, de TDAH ou de déficience intellectuelle.",
+   "date": "2026-01-16",
+   "tags": [
+    "grossesse",
+    "médicaments",
+    "douleur"
+   ],
+   "cover": {
+    "v": "43",
+    "l": "études passées au crible"
+   },
+   "key": [
+    "Quand on compare des frères et sœurs, le risque d’autisme est le même avec ou sans paracétamol.",
+    "Même conclusion pour le TDAH et la déficience intellectuelle.",
+    "Il reste l’antidouleur de référence pendant la grossesse, à la plus petite dose utile."
+   ],
+   "body": [
+    {
+     "h": "Ce qui inquiétait",
+     "p": "En septembre 2025, le gouvernement américain a affirmé que le paracétamol pouvait favoriser l’autisme. Des études plus anciennes montraient un petit lien, sans tenir compte de l’hérédité ni de la raison de la prise, comme une fièvre."
+    },
+    {
+     "h": "Ce que montre la synthèse",
+     "p": "Les chercheurs ont retenu 43 études et en ont combiné 17. Le meilleur test compare des enfants d’une même mère, l’un exposé, l’autre non. Dans ce cas, le rapport de risque pour l’autisme est de 0,98 : 1 voudrait dire strictement aucune différence."
+    },
+    {
+     "h": "Pourquoi c’est important",
+     "p": "Laisser monter une fièvre ou souffrir n’est pas anodin non plus pour le bébé."
+    }
+   ],
+   "charts": [
+    {
+     "t": "gauge",
+     "title": "Risque d’autisme, frères et sœurs comparés",
+     "v": 0.98,
+     "ref": 1,
+     "min": 0.5,
+     "max": 1.5,
+     "l": "0,98 : pratiquement pile sur « aucune différence »"
+    }
+   ],
+   "limits": "Ces études observent, elles ne tirent pas au sort. Les prises très longues ou très fortes restent moins bien connues.",
+   "you": "Besoin d’un antidouleur ? Le paracétamol est possible, sur la durée la plus courte. Aucun anti-inflammatoire à partir de 24 SA.",
+   "source": {
+    "l": "The Lancet Obstetrics, Gynaecology & Women’s Health",
+    "url": "https://doi.org/10.1016/s3050-5038(25)00211-0"
+   },
+   "checks": [
+    {
+     "l": "Université St George’s, dépôt de l’article",
+     "url": "https://openaccess.sgul.ac.uk/id/eprint/118190",
+     "k": "étude",
+     "c": "43 études incluses, 17 combinées, rapport de risque de 0,98"
+    },
+    {
+     "l": "The Lancet, via EurekAlert",
+     "url": "https://www.eurekalert.org/news-releases/1112663",
+     "k": "communiqué",
+     "c": "Pas de hausse d’autisme, de TDAH ni de déficience intellectuelle"
+    },
+    {
+     "l": "The Pharmaceutical Journal",
+     "url": "https://pharmaceutical-journal.com/article/news/no-evidence-that-paracetamol-use-during-pregnancy-causes-autism-adhd-or-intellectual-disabilities-meta-analysis-finds",
+     "k": "revue professionnelle",
+     "c": "Même conclusion, contexte de septembre 2025"
+    },
+    {
+     "l": "Deutsches Ärzteblatt",
+     "url": "https://www.aerzteblatt.de/themen/schmerzmedizin/die-mar-von-paracetamol-und-autismus-d27a9188-185d-4fd1-ab12-0c6afc8cad67",
+     "k": "presse médicale",
+     "c": "Résultat stable même avec les seules études les plus rigoureuses"
+    }
+   ],
+   "confidence": "élevée",
+   "read": 3,
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "endotest",
+   "kind": "Nouveauté",
+   "title": "Endométriose : où en est le test salivaire ?",
+   "deck": "Remboursé sous conditions depuis 2025, il vise les cas difficiles, pas le dépistage de toutes.",
+   "date": "2025-02-18",
+   "tags": [
+    "endométriose",
+    "douleur",
+    "diagnostic"
+   ],
+   "cover": {
+    "v": "7 ans",
+    "l": "pour un diagnostic, en moyenne"
+   },
+   "key": [
+    "Un simple prélèvement de salive, prescrit par un gynécologue à l’hôpital.",
+    "Réservé aux femmes très gênées dont l’échographie et l’IRM ne montrent rien.",
+    "Il peut éviter une opération qui servait seulement à vérifier."
+   ],
+   "body": [
+    {
+     "h": "À qui il s’adresse",
+     "p": "Le test arrive en troisième étape, après l’examen et l’imagerie. La prise en charge couvre 25 000 patientes sur trois ans, le temps de confirmer son intérêt."
+    },
+    {
+     "h": "Ce qu’il change",
+     "p": "L’endométriose touche environ une femme sur dix et le diagnostic prend sept ans en moyenne. Aujourd’hui, quand l’imagerie est normale, il faut parfois une cœlioscopie."
+    },
+    {
+     "h": "Avant d’en arriver là",
+     "p": "Un suivi précis des douleurs reste le meilleur point de départ : moment du cycle, rapports, selles, urines, jours d’arrêt."
+    }
+   ],
+   "charts": [
+    {
+     "t": "steps",
+     "title": "Les étapes du diagnostic",
+     "rows": [
+      {
+       "l": "1",
+       "d": "Écoute et examen clinique"
+      },
+      {
+       "l": "2",
+       "d": "Échographie, puis IRM pelvienne lue par un spécialiste"
+      },
+      {
+       "l": "3",
+       "d": "Test salivaire si l’imagerie est normale et les douleurs fortes",
+       "hi": true
+      }
+     ]
+    },
+    {
+     "t": "people",
+     "title": "Femmes concernées",
+     "n": 10,
+     "on": 1,
+     "l": "Environ 1 femme sur 10"
+    }
+   ],
+   "limits": "La Haute Autorité de santé demandait encore des données avant un remboursement pour toutes.",
+   "you": "Douleurs à 7 sur 10 ou plus ? Remplis la carte de la douleur : ton dossier de consultation la reprendra.",
+   "source": {
+    "l": "Haute Autorité de santé",
+    "url": "https://www.has-sante.fr/jcms/p_3487378/fr/diagnostic-complexe-d-endometriose-la-has-propose-un-acces-au-test-salivaire-endotest-dans-le-cadre-du-forfait-innovation"
+   },
+   "checks": [
+    {
+     "l": "Haute Autorité de santé",
+     "url": "https://www.has-sante.fr/jcms/p_3549447",
+     "k": "agence",
+     "c": "Avis favorable du 18 octobre 2024, cas complexes"
+    },
+    {
+     "l": "Santé.fr",
+     "url": "https://www.sante.fr/endometriose/endometriose-en-quoi-consiste-le-test-salivaire-de-lendometriose",
+     "k": "site officiel",
+     "c": "Troisième intention, sept ans en moyenne"
+    },
+    {
+     "l": "Vidal",
+     "url": "https://www.vidal.fr/actualites/31213-endometriose-prise-en-charge-du-test-salivaire-endotest-sous-certaines-conditions.html",
+     "k": "revue professionnelle",
+     "c": "25 000 femmes, trois ans, prescription à l’hôpital"
+    },
+    {
+     "l": "Service-Public.fr",
+     "url": "https://www.service-public.gouv.fr/particuliers/actualites/A18044?lang=en",
+     "k": "site officiel",
+     "c": "Prise en charge depuis février 2025"
+    }
+   ],
+   "confidence": "élevée",
+   "read": 3,
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "vaccin-hpv",
+   "kind": "Étude",
+   "title": "Vaccin HPV : 80 % de cancers du col en moins",
+   "deck": "Deux grandes synthèses Cochrane, portant sur 132 millions de personnes, confirment l’effet du vaccin fait tôt.",
+   "date": "2025-11-24",
+   "tags": [
+    "hpv",
+    "dépistage",
+    "prévention"
+   ],
+   "cover": {
+    "v": "−80 %",
+    "l": "de cancers du col"
+   },
+   "key": [
+    "Vaccinées avant 16 ans, les filles ont 80 % de cancers du col en moins.",
+    "L’effet existe plus tard, mais il est plus faible.",
+    "Aucun signal d’effet indésirable grave, ni sur la fertilité."
+   ],
+   "body": [
+    {
+     "h": "Deux synthèses, deux questions",
+     "p": "La première réunit 60 essais avec tirage au sort et 157 414 participantes, pour vérifier la sécurité. La seconde rassemble 225 études menées dans la vraie vie, soit plus de 132 millions de personnes."
+    },
+    {
+     "h": "Pourquoi l’âge compte",
+     "p": "Le vaccin empêche l’infection, il ne la soigne pas. Il marche donc mieux avant les premiers contacts avec le virus."
+    },
+    {
+     "h": "Et le dépistage ?",
+     "p": "Il reste nécessaire même vaccinée, car le vaccin ne couvre pas tous les types de papillomavirus."
+    }
+   ],
+   "charts": [
+    {
+     "t": "bars",
+     "title": "Cancers du col, base 100 sans vaccin",
+     "unit": "",
+     "rows": [
+      {
+       "l": "Sans vaccin",
+       "v": 100
+      },
+      {
+       "l": "Vaccinée avant 16 ans",
+       "v": 20,
+       "hi": true
+      }
+     ]
+    }
+   ],
+   "limits": "Les essais n’ont pas duré assez longtemps pour mesurer directement les cancers : ce chiffre vient des études en vie réelle, avec une certitude jugée modérée.",
+   "you": "Toi ou un proche entre 11 et 26 ans ? Demande si le vaccin est encore possible, garçons compris. Et garde tes dates de dépistage dans l’app.",
+   "source": {
+    "l": "Cochrane, 24 novembre 2025",
+    "url": "https://www.cochrane.org/about-us/news/new-research-confirms-hpv-vaccination-prevents-cervical-cancer"
+   },
+   "checks": [
+    {
+     "l": "Cochrane, annonce",
+     "url": "https://www.cochrane.org/about-us/news/new-research-confirms-hpv-vaccination-prevents-cervical-cancer",
+     "k": "synthèse",
+     "c": "80 % de cancers en moins avant 16 ans, effets indésirables mineurs"
+    },
+    {
+     "l": "Cochrane, fiche CD015363",
+     "url": "https://www.cochrane.org/evidence/CD015363_what-are-benefits-and-risks-different-human-papillomavirus-hpv-vaccines-preventing-cervical-cancer",
+     "k": "synthèse",
+     "c": "Pas de lien avec l’infertilité, effet plus faible après 16 ans"
+    },
+    {
+     "l": "CIDRAP, université du Minnesota",
+     "url": "https://www.cidrap.umn.edu/human-papillomavirus-hpv/hpv-vaccines-provide-strong-protection-against-cervical-cancer-2-new",
+     "k": "institution",
+     "c": "225 études, 46 pays, rapport de risque 0,20"
+    },
+    {
+     "l": "Université de Manchester",
+     "url": "https://www.manchester.ac.uk/about/news/new-research-confirms-hpv-vaccination-prevents-cervical-cancer",
+     "k": "institution",
+     "c": "Date et portée des deux synthèses"
+    }
+   ],
+   "confidence": "élevée",
+   "read": 3,
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "sport-cycle",
+   "kind": "Tendance",
+   "title": "S’entraîner selon son cycle : utile ou pas ?",
+   "deck": "Le « cycle syncing » fait des millions de vues. Pour le muscle, la science ne suit pas.",
+   "date": "2025-03-04",
+   "tags": [
+    "sport",
+    "tendance",
+    "énergie"
+   ],
+   "cover": {
+    "v": "0",
+    "l": "différence selon la phase"
+   },
+   "key": [
+    "Le muscle se construit aussi bien avant qu’après l’ovulation.",
+    "La régularité et l’effort comptent, pas la phase du cycle.",
+    "En revanche, ta fatigue ou tes douleurs peuvent varier : écoute-les."
+   ],
+   "body": [
+    {
+     "h": "Le test",
+     "p": "À l’université McMaster, au Canada, des femmes ont suivi leur cycle pendant trois mois, puis fait de la musculation à deux moments différents. La fabrication de protéines musculaires était identique."
+    },
+    {
+     "h": "Une confirmation plus longue",
+     "p": "Une seconde équipe a comparé un entraînement concentré sur une phase et un entraînement régulier. Tous les groupes ont progressé, sans avantage pour le calage sur le cycle."
+    },
+    {
+     "h": "Alors, on fait quoi ?",
+     "p": "Rien n’oblige à lever le pied avant tes règles, et rien n’interdit de le faire si tu es épuisée."
+    }
+   ],
+   "charts": [
+    {
+     "t": "people",
+     "title": "Le cycle « des manuels » est rare",
+     "n": 8,
+     "on": 1,
+     "l": "Environ 12 % des femmes ont un cycle de 28 jours avec une ovulation au 14e jour"
+    }
+   ],
+   "limits": "Les groupes étudiés sont petits, jeunes et en bonne santé. L’endurance et la récupération sont moins bien connues.",
+   "you": "Plutôt qu’une règle générale, regarde ta propre énergie dans « Météo du cycle » : elle s’appuie sur tes notes.",
+   "source": {
+    "l": "The Journal of Physiology",
+    "url": "https://brighterworld.mcmaster.ca/?p=82091"
+   },
+   "checks": [
+    {
+     "l": "Université McMaster",
+     "url": "https://brighterworld.mcmaster.ca/?p=82091",
+     "k": "institution",
+     "c": "Protocole et résultat"
+    },
+    {
+     "l": "EurekAlert",
+     "url": "https://www.eurekalert.org/news-releases/1075517",
+     "k": "communiqué",
+     "c": "Aucune différence selon le moment du cycle"
+    },
+    {
+     "l": "ACSM, médecine du sport",
+     "url": "https://acsm.org/active-voice-menstrual-cycle-phase-based-training-think-before-you-sync/",
+     "k": "société savante",
+     "c": "Entraînement calé sur une phase : pas de gain supplémentaire"
+    },
+    {
+     "l": "Technology Networks",
+     "url": "https://www.technologynetworks.com/proteomics/news/study-debunks-menstrual-cycle-impact-on-muscle-protein-synthesis-396785",
+     "k": "presse scientifique",
+     "c": "Publication dans The Journal of Physiology"
+    },
+    {
+     "l": "We Love Cycling",
+     "url": "https://www.welovecycling.com/uk/2025/04/24/should-women-time-their-workouts-based-on-their-menstrual-cycles/",
+     "k": "presse",
+     "c": "Seulement 12 % de cycles de 28 jours avec ovulation au 14e"
+    }
+   ],
+   "confidence": "élevée",
+   "read": 3,
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "cystite-pharmacie",
+   "kind": "Repère",
+   "title": "Cystite : l’antibiotique sans ordonnance",
+   "deck": "Un test en pharmacie, et si c’est positif, le traitement tout de suite. À condition de ne pas avoir de signe d’alerte.",
+   "date": "2024-06-17",
+   "tags": [
+    "infection",
+    "droits"
+   ],
+   "cover": {
+    "v": "1 sur 3",
+    "l": "femmes touchées dans sa vie"
+   },
+   "key": [
+    "Pour les femmes de 16 à 65 ans, avec des signes récents et sans fièvre.",
+    "Le pharmacien teste les urines puis délivre l’antibiotique si le test est positif.",
+    "Fièvre, mal de dos, vomissements ou grossesse : médecin directement."
+   ],
+   "body": [
+    {
+     "h": "Comment ça se passe",
+     "p": "Quelques questions, un petit flacon, une bandelette : le résultat tombe en quelques minutes. Le remboursement est le même qu’avec une ordonnance."
+    },
+    {
+     "h": "Qui ne peut pas en profiter",
+     "p": "Les femmes enceintes ou qui pourraient l’être, celles qui ont de la fièvre, une cystite revenue moins de deux semaines après un traitement, ou au moins quatre cystites dans l’année."
+    },
+    {
+     "h": "Éviter que ça revienne",
+     "p": "Boire davantage, ne pas se retenir, uriner après un rapport, soigner la constipation."
+    }
+   ],
+   "charts": [
+    {
+     "t": "people",
+     "title": "Au cours de la vie",
+     "n": 3,
+     "on": 1,
+     "l": "Environ une femme sur trois a une infection urinaire un jour"
+    }
+   ],
+   "limits": "Toutes les pharmacies ne proposent pas le test : appelle avant de te déplacer.",
+   "you": "L’outil « Infection : m’orienter » t’aide à savoir si tu peux aller en pharmacie ou s’il faut un médecin.",
+   "source": {
+    "l": "Vidal et Service-Public",
+    "url": "https://vidal.fr/maladies/reins-voies-urinaires/infection-urinaire-cystite/que-faire.html"
+   },
+   "checks": [
+    {
+     "l": "Vidal",
+     "url": "https://vidal.fr/maladies/reins-voies-urinaires/infection-urinaire-cystite/que-faire.html",
+     "k": "revue professionnelle",
+     "c": "16 à 65 ans, sans fièvre, même remboursement"
+    },
+    {
+     "l": "Arrêté du 17 juin 2024, Légifrance",
+     "url": "https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000049734417",
+     "k": "texte officiel",
+     "c": "Conditions précises et déroulé en pharmacie"
+    },
+    {
+     "l": "Justice.fr, fiche de février 2026",
+     "url": "https://www.justice.fr/fiche/cas-pharmacien-delivrer-antibiotique-ordonnance",
+     "k": "site officiel",
+     "c": "Exclusion en cas de grossesse"
+    },
+    {
+     "l": "Santé.fr",
+     "url": "https://sante.fr/infection-urinaire-chez-la-femme",
+     "k": "site officiel",
+     "c": "Un tiers des femmes, signes d’alerte"
+    }
+   ],
+   "confidence": "élevée",
+   "read": 2,
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "pilule-phlebite",
+   "kind": "Repère",
+   "title": "Pilule et phlébite : toutes ne se valent pas",
+   "deck": "Le risque de caillot reste faible, mais il varie du simple au double selon le progestatif.",
+   "date": "2025-10-03",
+   "tags": [
+    "contraception",
+    "pilule",
+    "sang"
+   ],
+   "cover": {
+    "v": "5 à 12",
+    "l": "cas sur 10 000 par an"
+   },
+   "key": [
+    "Sans contraception hormonale : environ 2 cas pour 10 000 femmes par an.",
+    "Pilule au lévonorgestrel : 5 à 7. Pilule à la drospirénone, au désogestrel ou au gestodène : 9 à 12.",
+    "Les pilules progestatives seules n’augmentent pas ce risque."
+   ],
+   "body": [
+    {
+     "h": "D’où viennent ces chiffres",
+     "p": "L’Agence européenne du médicament a comparé toutes les méthodes combinées à la demande de la France. Le patch et l’anneau se situent entre 6 et 12 cas."
+    },
+    {
+     "h": "Quand le risque monte",
+     "p": "La première année, à la reprise après une pause d’au moins quatre semaines, avec l’âge, le surpoids, un long trajet immobile, une opération ou un antécédent familial jeune."
+    },
+    {
+     "h": "Reconnaître un caillot",
+     "p": "Mollet gonflé, chaud, douloureux d’un seul côté. Essoufflement soudain ou douleur dans la poitrine : appelle le 15."
+    }
+   ],
+   "charts": [
+    {
+     "t": "range",
+     "title": "Caillots veineux pour 10 000 femmes en un an",
+     "unit": "",
+     "max": 14,
+     "rows": [
+      {
+       "l": "Sans méthode combinée",
+       "a": 2,
+       "b": 2
+      },
+      {
+       "l": "Lévonorgestrel, norgestimate",
+       "a": 5,
+       "b": 7
+      },
+      {
+       "l": "Patch, anneau",
+       "a": 6,
+       "b": 12
+      },
+      {
+       "l": "Drospirénone, désogestrel, gestodène",
+       "a": 9,
+       "b": 12
+      }
+     ]
+    }
+   ],
+   "limits": "Pour certains progestatifs plus récents, l’Europe demandait encore des données.",
+   "you": "Regarde le nom du progestatif sur ta boîte. Si tu supportes bien ta pilule depuis des années, inutile d’arrêter en urgence : parles-en au prochain rendez-vous.",
+   "source": {
+    "l": "Agence européenne du médicament",
+    "url": "https://www.ema.europa.eu/en/news/prac-confirms-benefits-all-combined-hormonal-contraceptives-chcs-continue-outweigh-risks"
+   },
+   "checks": [
+    {
+     "l": "Agence européenne du médicament",
+     "url": "https://www.ema.europa.eu/en/news/prac-confirms-benefits-all-combined-hormonal-contraceptives-chcs-continue-outweigh-risks",
+     "k": "agence",
+     "c": "2 cas sur 10 000 sans méthode combinée"
+    },
+    {
+     "l": "Tableau publié en 2014 (PMC4212440)",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4212440/table/table3-2042098614548857",
+     "k": "revue scientifique",
+     "c": "6 à 12 pour patch et anneau, 9 à 12 pour les progestatifs récents"
+    },
+    {
+     "l": "ANSM, chiffres 2025",
+     "url": "https://ansm.sante.fr/dossiers-thematiques/utilisation-des-contraceptions-hormonales-en-france-quelques-chiffres",
+     "k": "agence",
+     "c": "Classement faible, intermédiaire, élevé ; pas de hausse avec les progestatifs seuls"
+    },
+    {
+     "l": "ANSM, mesures de sécurité",
+     "url": "https://ansm.sante.fr/tableau-marr/impression/296",
+     "k": "agence",
+     "c": "Première année et reprise après 4 semaines"
+    }
+   ],
+   "confidence": "élevée",
+   "read": 3,
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "aspirine-regles",
+   "kind": "Repère",
+   "title": "Mal de règles : pas d’aspirine",
+   "deck": "Elle fluidifie le sang et peut allonger les saignements. D’autres solutions marchent mieux.",
+   "date": "2025-05-05",
+   "tags": [
+    "douleur",
+    "règles",
+    "médicaments"
+   ],
+   "cover": {
+    "v": "50 à 70 %",
+    "l": "des jeunes femmes ont mal"
+   },
+   "key": [
+    "L’aspirine est déconseillée : elle peut augmenter les pertes de sang.",
+    "Douleur légère ou moyenne : paracétamol, antispasmodique, bouillotte.",
+    "Douleur forte : ibuprofène, dès le début, si tu n’as pas de contre-indication."
+   ],
+   "body": [
+    {
+     "h": "D’où vient la douleur",
+     "p": "L’utérus fabrique des prostaglandines qui le font se contracter. Les anti-inflammatoires bloquent cette fabrication, d’où leur efficacité."
+    },
+    {
+     "h": "Bien s’y prendre",
+     "p": "Commence dès les premiers signes, au lieu d’attendre le pic. Deux jours suffisent le plus souvent. Respecte la dose et l’intervalle de la notice."
+    },
+    {
+     "h": "Quand consulter",
+     "p": "Si la douleur résiste, si elle est nouvelle, ou si tu changes de protection plus de six fois par jour."
+    }
+   ],
+   "charts": [
+    {
+     "t": "people",
+     "title": "Règles douloureuses",
+     "n": 10,
+     "on": 6,
+     "l": "50 à 70 % des jeunes femmes ont des règles douloureuses. Pour 15 % d’entre elles, c’est invalidant."
+    }
+   ],
+   "limits": "Si on t’a prescrit de l’aspirine à petite dose pour le cœur ou la grossesse, ne l’arrête pas de toi-même.",
+   "you": "Note ce que tu prends et l’app te redemande ta douleur 45 minutes plus tard : tu sauras ce qui marche sur toi.",
+   "source": {
+    "l": "Vidal",
+    "url": "https://www.vidal.fr/maladies/sexualite-contraception/regles-douloureuses-dysmenorrhees/que-faire.html"
+   },
+   "checks": [
+    {
+     "l": "Vidal",
+     "url": "https://www.vidal.fr/maladies/sexualite-contraception/regles-douloureuses-dysmenorrhees/que-faire.html",
+     "k": "revue professionnelle",
+     "c": "Aspirine à éviter, seuil de six changes par jour"
+    },
+    {
+     "l": "ANSM",
+     "url": "https://ansm.sante.fr/dossiers-thematiques/douleurs-menstruelles-dysmenorrhees/impression/505",
+     "k": "agence",
+     "c": "Paracétamol, antispasmodique, chaleur, puis ibuprofène"
+    },
+    {
+     "l": "Santé.fr",
+     "url": "https://www.sante.fr/node/2055549",
+     "k": "site officiel",
+     "c": "50 à 70 % de jeunes femmes, 15 % très gênées"
+    },
+    {
+     "l": "E-santé",
+     "url": "https://www.e-sante.fr/regles-pourquoi-laspirine-est-a-eviter-en-cas-de-douleur/actualite/615162",
+     "k": "presse santé",
+     "c": "Rôle des prostaglandines"
+    }
+   ],
+   "confidence": "élevée",
+   "read": 2,
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "choc-toxique",
+   "kind": "Repère",
+   "title": "Tampon, coupe : la règle des 6 heures",
+   "deck": "Le choc toxique est rare, mais grave. Il dépend surtout de la durée de port, donc il s’évite.",
+   "date": "2024-04-03",
+   "tags": [
+    "règles",
+    "protections",
+    "sécurité"
+   ],
+   "cover": {
+    "v": "6 h",
+    "l": "de port au maximum"
+   },
+   "key": [
+    "Six heures au plus pour un tampon, une coupe ou un disque.",
+    "La nuit, choisis une protection externe.",
+    "Serviettes et culottes n’ont jamais été liées au choc toxique."
+   ],
+   "body": [
+    {
+     "h": "Ce qui se passe",
+     "p": "Certaines femmes portent un staphylocoque capable de fabriquer une toxine. Du sang qui stagne longtemps à l’intérieur lui permet de se multiplier, puis la toxine passe dans le sang."
+    },
+    {
+     "h": "Reconnaître les signes",
+     "p": "Fièvre soudaine au-dessus de 39 °C, malaise, vomissements, diarrhée, plaques rouges comme un coup de soleil. Retire la protection et appelle le 15 en disant que tu portais un tampon ou une coupe."
+    },
+    {
+     "h": "Combien de cas ?",
+     "p": "L’Anses en recense une vingtaine par an en France, un chiffre sans doute sous-estimé : l’Inserm parle plutôt d’une centaine."
+    }
+   ],
+   "charts": [
+    {
+     "t": "steps",
+     "title": "Une protection interne, heure par heure",
+     "rows": [
+      {
+       "l": "0 h",
+       "d": "Mains lavées, absorption adaptée au flux"
+      },
+      {
+       "l": "4 h",
+       "d": "Bon moment pour changer ou vider"
+      },
+      {
+       "l": "6 h",
+       "d": "Limite : change maintenant",
+       "hi": true
+      },
+      {
+       "l": "La nuit",
+       "d": "Serviette ou culotte menstruelle"
+      }
+     ]
+    }
+   ],
+   "limits": "Le nombre exact de cas est inconnu, car les médecins n’ont pas l’obligation de les déclarer.",
+   "you": "Lance le minuteur quand tu mets un tampon : l’app te prévient à 4 heures, puis à 6 heures.",
+   "source": {
+    "l": "Anses",
+    "url": "https://www.sante.fr/node/7005479"
+   },
+   "checks": [
+    {
+     "l": "Anses, sur Santé.fr",
+     "url": "https://www.sante.fr/node/7005479",
+     "k": "agence",
+     "c": "Une vingtaine de cas par an, protections internes seules en cause"
+    },
+    {
+     "l": "DGCCRF",
+     "url": "https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/produits-dhygiene-feminine-serviettes-tampons-et-coupes-menstruelles",
+     "k": "site officiel",
+     "c": "Fièvre supérieure à 39 °C, estimation d’une centaine de cas"
+    },
+    {
+     "l": "DGCCRF, conseils d’utilisation",
+     "url": "https://www.economie.gouv.fr/node/119134",
+     "k": "site officiel",
+     "c": "Durée maximale de six heures"
+    },
+    {
+     "l": "Service-Public.fr",
+     "url": "https://www.service-public.gouv.fr/particuliers/actualites/A17236?lang=en",
+     "k": "site officiel",
+     "c": "Protection externe la nuit, coupe vidée toutes les 4 à 6 heures"
+    }
+   ],
+   "confidence": "élevée",
+   "read": 2,
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "progestatifs-meningiome",
+   "kind": "Repère",
+   "title": "Progestatifs et méningiome : faire le tri",
+   "deck": "L’injection contraceptive est la plus concernée. Le stérilet hormonal et le lévonorgestrel ne le sont pas.",
+   "date": "2025-06-11",
+   "tags": [
+    "contraception",
+    "cancer",
+    "progestatifs"
+   ],
+   "cover": {
+    "v": "× 5,6",
+    "l": "avec l’injection au long cours"
+   },
+   "key": [
+    "Un méningiome est une tumeur le plus souvent bénigne, autour du cerveau.",
+    "Injection de médroxyprogestérone prolongée : risque multiplié par 5,6.",
+    "Désogestrel : très légère hausse, surtout après 5 ans ou après 45 ans. Aucune avec le lévonorgestrel, en pilule comme en stérilet."
+   ],
+   "body": [
+    {
+     "h": "Une découverte française",
+     "p": "Le groupement EPI-PHARE a comparé les traitements de milliers de femmes opérées. Ses deux études sont parues dans le British Medical Journal, en 2024 puis en juin 2025."
+    },
+    {
+     "h": "Ce qui a changé",
+     "p": "L’Agence européenne du médicament fait ajouter ce risque dans les notices du désogestrel et de l’étonogestrel. En France, l’implant suit les mêmes précautions, par prudence."
+    },
+    {
+     "h": "Quand s’inquiéter",
+     "p": "Maux de tête nouveaux et tenaces, trouble de la vue, de l’audition, de l’équilibre ou de la mémoire : parles-en vite."
+    }
+   ],
+   "charts": [
+    {
+     "t": "bars",
+     "title": "Risque comparé à l’absence de progestatif",
+     "unit": "×",
+     "rows": [
+      {
+       "l": "Stérilet au lévonorgestrel",
+       "v": 1,
+       "note": "pas de surrisque"
+      },
+      {
+       "l": "Injection prolongée",
+       "v": 5.6,
+       "hi": true
+      }
+     ]
+    }
+   ],
+   "limits": "Le risque reste rare en valeur absolue, même avec l’injection. L’implant n’a pas pu être étudié directement.",
+   "you": "Tu prends du désogestrel (Optimizette, Antigone…) depuis plus de 5 ans ? Pas d’urgence, mais refais le point avec ta sage-femme ou ton médecin.",
+   "source": {
+    "l": "ANSM et EPI-PHARE",
+    "url": "https://ansm.sante.fr/actualites/progestatifs-et-risque-de-meningiomes-intracraniens-le-bmj-publie-une-etude-epidemiologique-francaise"
+   },
+   "checks": [
+    {
+     "l": "ANSM, étude 2024 dans le BMJ",
+     "url": "https://ansm.sante.fr/actualites/progestatifs-et-risque-de-meningiomes-intracraniens-le-bmj-publie-une-etude-epidemiologique-francaise",
+     "k": "agence",
+     "c": "Injection × 5,6, stérilet hormonal rassurant"
+    },
+    {
+     "l": "ANSM, étude sur les pilules",
+     "url": "https://ansm.sante.fr/actualites/de-nouvelles-donnees-sur-le-risque-de-meningiome-associe-a-la-prise-de-progestatifs-en-contraception-orale",
+     "k": "agence",
+     "c": "Aucun surrisque avec le lévonorgestrel"
+    },
+    {
+     "l": "ANSM, notices mises à jour",
+     "url": "https://ansm.sante.fr/actualites/contraception-a-base-de-desogestrel-et-etonogestrel-les-notices-evoluent-pour-mieux-informer-sur-le-risque-rare-de-meningiome",
+     "k": "agence",
+     "c": "Décision européenne, publication dans le BMJ en juin 2025"
+    },
+    {
+     "l": "Vidal",
+     "url": "https://www.vidal.fr/actualites/31122-contraception-par-levonorgestrel-ou-desogestrel-une-etude-epi-phare-pour-evaluer-le-risque-de-meningiome.html",
+     "k": "revue professionnelle",
+     "c": "Risque très faible avec le désogestrel seul"
+    }
+   ],
+   "confidence": "élevée",
+   "read": 3,
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "psy-cycle",
+   "kind": "Étude",
+   "title": "Médicaments psy : quand les règles disparaissent",
+   "deck": "Certains traitements font monter la prolactine. Les règles s’espacent, et ce n’est pas une fatalité.",
+   "date": "2023-02-17",
+   "tags": [
+    "médicaments",
+    "humeur",
+    "règles"
+   ],
+   "cover": {
+    "v": "80 %",
+    "l": "des études signalent des troubles des règles"
+   },
+   "key": [
+    "Les antipsychotiques sont les plus concernés, puis certains anti-nauséeux et antidépresseurs.",
+    "Règles rares ou absentes, écoulement du mamelon, libido en baisse sont les signes habituels.",
+    "Une prise de sang suffit pour savoir, et le traitement s’adapte."
+   ],
+   "body": [
+    {
+     "h": "Le mécanisme",
+     "p": "La prolactine est l’hormone de l’allaitement. Quand un médicament la fait grimper, les ovaires se mettent en veille."
+    },
+    {
+     "h": "Tous ne se ressemblent pas",
+     "p": "L’effet dépend de la molécule et de la dose. Il est fréquent avec les antipsychotiques classiques et avec certains plus récents."
+    },
+    {
+     "h": "Un piège",
+     "p": "Pas de règles ne veut pas dire pas d’ovulation : une grossesse reste possible."
+    }
+   ],
+   "charts": [
+    {
+     "t": "bars",
+     "title": "Signes décrits dans 50 études sur la prolactine",
+     "unit": "%",
+     "max": 100,
+     "rows": [
+      {
+       "l": "Troubles des règles",
+       "v": 80,
+       "hi": true
+      },
+      {
+       "l": "Seins, écoulement",
+       "v": 74
+      },
+      {
+       "l": "Troubles sexuels",
+       "v": 42
+      }
+     ]
+    }
+   ],
+   "limits": "Il s’agit de la part d’études qui décrivent chaque signe, pas de la part de patientes touchées.",
+   "you": "N’arrête jamais seule. Note tes règles et montre le calendrier à ton psychiatre.",
+   "source": {
+    "l": "Pharmaceutical Medicine, 2023",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10097739"
+   },
+   "checks": [
+    {
+     "l": "Revue 2023 (PMC10097739)",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10097739",
+     "k": "synthèse",
+     "c": "80 %, 74 % et 42 % des études"
+    },
+    {
+     "l": "Revue 2013 (PMC3886401)",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3886401",
+     "k": "synthèse",
+     "c": "Absence ou espacement des règles sous antipsychotiques"
+    },
+    {
+     "l": "Étude 2022 (PMC9326357)",
+     "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9326357/",
+     "k": "étude",
+     "c": "Règles abondantes et troubles psychiques, peu de soignants informés"
+    },
+    {
+     "l": "Tijdschrift voor Psychiatrie",
+     "url": "https://www.tijdschriftvoorpsychiatrie.nl/en/issues/458/articles/9587",
+     "k": "synthèse",
+     "c": "Rappelle que le lien direct est encore mal mesuré"
+    }
+   ],
+   "confidence": "moyenne",
+   "read": 3,
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "ains-grossesse",
+   "kind": "Repère",
+   "title": "Enceinte, plus d’ibuprofène dès 24 semaines",
+   "deck": "Une seule prise peut suffire à mettre le bébé en danger. Gels et crèmes compris.",
+   "date": "2017-01-26",
+   "tags": [
+    "grossesse",
+    "médicaments",
+    "sécurité"
+   ],
+   "cover": {
+    "v": "24 SA",
+    "l": "limite absolue"
+   },
+   "key": [
+    "À partir du début du 6e mois, tous les anti-inflammatoires sont interdits.",
+    "L’aspirine aussi, sauf très faible dose prescrite.",
+    "Avant cette date, seulement si un médecin le juge indispensable."
+   ],
+   "body": [
+    {
+     "h": "Pourquoi cette limite",
+     "p": "À ce stade, ces médicaments peuvent abîmer le cœur et les reins du bébé, parfois de façon irréversible."
+    },
+    {
+     "h": "Les pièges",
+     "p": "Ibuprofène, kétoprofène, diclofénac en gel pour le dos, aspirine effervescente, certains médicaments contre le rhume : lis la composition, même sans ordonnance."
+    },
+    {
+     "h": "Les cas à part",
+     "p": "Célécoxib et étoricoxib sont interdits pendant toute la grossesse."
+    }
+   ],
+   "charts": [
+    {
+     "t": "steps",
+     "title": "Anti-inflammatoires et grossesse",
+     "rows": [
+      {
+       "l": "Avant 24 SA",
+       "d": "Seulement sur avis médical"
+      },
+      {
+       "l": "Dès 24 SA",
+       "d": "Interdit, sous toutes les formes",
+       "hi": true
+      },
+      {
+       "l": "À la place",
+       "d": "Paracétamol, chaleur, avis de ta sage-femme"
+      }
+     ]
+    }
+   ],
+   "limits": "L’aspirine à 100 mg ou moins, prescrite pour prévenir la prééclampsie, n’est pas concernée : ne l’arrête pas seule.",
+   "you": "En mode grossesse, l’app t’alerte si tu notes un anti-inflammatoire.",
+   "source": {
+    "l": "ANSM",
+    "url": "https://ansm.sante.fr/dossiers-thematiques/les-anti-inflammatoires-non-steroidiens-ains-ibuprofene-ketoprofene-acide-acetylsalicylique/impression/521"
+   },
+   "checks": [
+    {
+     "l": "Ordre des pharmaciens",
+     "url": "https://www.ordre.pharmacien.fr/les-communications/focus-sur/les-actualites/rappel-jamais-d-ains-a-partir-du-debut-du-6eme-mois-de-grossesse",
+     "k": "institution",
+     "c": "Interdiction dès 24 SA, toutes formes, aspirine comprise"
+    },
+    {
+     "l": "ANSM, questions-réponses",
+     "url": "https://archive.ansm.sante.fr/content/download/6122/59405/version/8/file/QR-AINS-pro.pdf",
+     "k": "agence",
+     "c": "Aspirine au-delà de 100 mg, coxibs interdits toute la grossesse"
+    },
+    {
+     "l": "Vidal",
+     "url": "https://www.vidal.fr/actualites/20807-ains-un-grand-nombre-de-femmes-enceintes-exposees-au-dela-du-6e-mois-de-grossesse.html",
+     "k": "revue professionnelle",
+     "c": "Interdiction quelle que soit la durée"
+    },
+    {
+     "l": "Le Quotidien du pharmacien",
+     "url": "https://www.lequotidiendupharmacien.fr/formation/specialites-medicales/pas-dains-partir-du-6e-mois",
+     "k": "presse médicale",
+     "c": "Risques pour le cœur et les reins"
+    }
+   ],
+   "confidence": "élevée",
+   "read": 2,
+   "checked": "2026-12-30"
+  }
+ ]
+}

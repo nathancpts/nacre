@@ -1,1 +1,7 @@
-const w = window as any; document.getElementById('root')!.textContent = 'Nacre'; w.NacreNative?.ready();
+import { createRoot } from 'react-dom/client';
+import './styles/app.css';
+import { App } from './App.tsx';
+import { drain } from './store.ts';
+
+drain();
+createRoot(document.getElementById('root')!).render(<App />);

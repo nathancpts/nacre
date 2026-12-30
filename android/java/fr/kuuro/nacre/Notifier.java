@@ -123,15 +123,16 @@ final class Notifier {
         }
     }
 
-    /** Retire du programme (et de l'écran) toutes les notifications d'un groupe. */
+    /** Retire de l'écran et du programme les notifications d'un groupe prévues dans les 12 prochains jours. */
     static synchronized void cancelGroup(Context c, String group) {
+        long limit = System.currentTimeMillis() + 12 * 86400000L;
         JSONArray list = load(c);
         JSONArray keep = new JSONArray();
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         for (int i = 0; i < list.length(); i++) {
             JSONObject o = list.optJSONObject(i);
             if (o == null) continue;
-            if (group.equals(o.optString("group"))) nm.cancel(o.optInt("id"));
+            if (group.equals(o.optString("group")) && o.optLong("at") < limit) nm.cancel(o.optInt("id"));
             else keep.put(o);
         }
         save(c, keep);

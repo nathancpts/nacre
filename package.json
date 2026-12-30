@@ -12,12 +12,11 @@
     "check:content": "node scripts/check-content.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^6.0.2",
-    "@phosphor-icons/react": "^2.1.10",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@phosphor-icons/core": "^2.1.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
