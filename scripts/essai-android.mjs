@@ -28,7 +28,7 @@ await step('autotest', async () => {
   const t = await page.textContent('#out'); console.log(t); shot('autotest');
   has(!/^KO/m.test(t), 'des contrôles ont échoué');
 });
-await step('notification programmée', async () => { await wait(9000); const d = adb('shell', 'dumpsys', 'notification', '--noredact'); has(/Essai programm/.test(d), 'non reçue'); has(/Essai imm/.test(d), 'immédiate absente'); adb('shell', 'cmd', 'statusbar', 'expand-notifications'); await wait(1500); shot('notifications'); });
+await step('notification programmée', async () => { let d = ''; for (let k = 0; k < 20 && !/Essai programm/.test(d); k++) { await wait(3000); d = adb('shell', 'dumpsys', 'notification', '--noredact'); } has(/Essai programm/.test(d), 'non reçue en une minute'); has(/Essai imm/.test(d), 'immédiate absente'); adb('shell', 'cmd', 'statusbar', 'expand-notifications'); await wait(1500); shot('notifications'); });
 await step('bouton de notification', async () => { try {
   const lire = () => { adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml'); return adb('shell', 'cat', '/sdcard/ui.xml'); }, B = 'bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"', oui = x => x.match(new RegExp(`text="Oui"[^>]*${B}`, 'i'));
   let x = lire(), m = oui(x);

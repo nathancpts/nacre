@@ -39,11 +39,12 @@ jobs:
           (yes || true) | sdkmanager --licenses > /dev/null 2>&1 || true
           sdkmanager --install emulator platform-tools "$IMG" > /tmp/sdk.log 2>&1 || (tail -30 /tmp/sdk.log; exit 1)
           echo no | avdmanager create avd -n nacre -k "$IMG" -d pixel_6 --force
-          nohup emulator -avd nacre -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -memory 4096 -cores 4 > /tmp/emu.log 2>&1 &
+          nohup emulator -avd nacre -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -memory 4096 -cores 4 > /tmp/emu.log 2>&1 &
           timeout 180 adb wait-for-device || (echo "--- journal du téléphone virtuel"; tail -60 /tmp/emu.log; emulator -list-avds; exit 1)
           timeout 420 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 3; done'
           for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 0; done
           adb shell input keyevent 82
+          adb shell wm size 720x1600 && adb shell wm density 280  # moins de pixels à dessiner sans carte graphique
       - name: Parcours
         run: |
           export PATH=$ANDROID_HOME/platform-tools:$PATH
@@ -52,10 +53,11 @@ jobs:
       - name: Captures
         if: always()
         run: |
+          export PATH=$ANDROID_HOME/platform-tools:$PATH
           mkdir -p sortie && adb logcat -d > sortie/logcat.txt 2>/dev/null || true
           grep -E "AndroidRuntime|NacreJS|Nacre  |fr.kuuro" sortie/logcat.txt | tail -400 > sortie/app.txt || true
           rm -f sortie/logcat.txt; cp /tmp/emu.log sortie/ 2>/dev/null || true; ls -la sortie
-          echo "--- appareil"; adb devices || true; pgrep -fa qemu-system | cut -c1-120 || echo "le téléphone virtuel s'est arrêté"; tail -15 /tmp/emu.log || true
+          echo "--- appareil"; adb devices || true; pgrep -f qemu-system > /dev/null && echo "téléphone virtuel vivant" || echo "téléphone virtuel arrêté"; tail -15 /tmp/emu.log || true; free -m; sudo dmesg | grep -iE "killed process|oom|segfault|qemu" | tail -8 || true
           echo "--- app"; grep -E "FATAL|crash|Renderer|NacreJS" sortie/app.txt | tail -30 || true
           # petites captures dans le journal, pour les relire sans télécharger l'archive
           which convert > /dev/null || (sudo apt-get install -y -qq imagemagick > /dev/null 2>&1 || true)
