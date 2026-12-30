@@ -16,7 +16,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 33, 34, 35]
+        include:
+          - { api: 30, essai: essai-android }
+          - { api: 34, essai: essai-android }
+          - { api: 35, essai: essai-android }
+          - { api: 34, essai: essai-maj }
     steps:
       - uses: actions/checkout@v4
       - name: Outils
@@ -49,15 +53,15 @@ jobs:
         run: |
           export PATH=$ANDROID_HOME/platform-tools:$PATH
           npm i --no-save playwright-core@1 --no-audit --no-fund > /dev/null
-          node scripts/essai-android.mjs --api ${{ matrix.api }}
+          node scripts/${{ matrix.essai }}.mjs --api ${{ matrix.api }}
       - name: Captures
         if: always()
         run: |
           export PATH=$ANDROID_HOME/platform-tools:$PATH
-          mkdir -p sortie && adb logcat -d > sortie/logcat.txt 2>/dev/null || true
+          mkdir -p sortie && timeout 60 adb logcat -d > sortie/logcat.txt 2>/dev/null || true
           grep -E "AndroidRuntime|NacreJS|Nacre  |fr.kuuro" sortie/logcat.txt | tail -400 > sortie/app.txt || true
           rm -f sortie/logcat.txt; cp /tmp/emu.log sortie/ 2>/dev/null || true; ls -la sortie
-          echo "--- appareil"; adb devices || true; pgrep -f qemu-system > /dev/null && echo "téléphone virtuel vivant" || echo "téléphone virtuel arrêté"; tail -15 /tmp/emu.log || true; free -m; sudo dmesg | grep -iE "killed process|oom|segfault|qemu" | tail -8 || true
+          echo "--- appareil"; timeout 20 adb devices || true; pgrep -f qemu-system > /dev/null && echo "téléphone virtuel vivant" || echo "téléphone virtuel arrêté"; tail -15 /tmp/emu.log || true; free -m; sudo dmesg | grep -iE "killed process|oom|segfault|qemu" | tail -8 || true
           echo "--- app"; grep -E "FATAL|crash|Renderer|NacreJS" sortie/app.txt | tail -30 || true
           # petites captures dans le journal, pour les relire sans télécharger l'archive
           which convert > /dev/null || (sudo apt-get install -y -qq imagemagick > /dev/null 2>&1 || true)
@@ -65,6 +69,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: essai-api${{ matrix.api }}
+          name: ${{ matrix.essai }}-api${{ matrix.api }}
           path: sortie
           retention-days: 7
