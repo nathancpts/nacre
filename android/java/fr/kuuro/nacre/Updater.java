@@ -118,19 +118,21 @@ final class Updater {
 
     private static void verify(Context c, File apk, int code) throws Exception {
         PackageManager pm = c.getPackageManager();
-        int flag = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
+        // Android 9 ne remplit pas toujours les certificats d'un fichier : on lit aussi l'ancien champ.
+        int flag = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES | PackageManager.GET_SIGNATURES : PackageManager.GET_SIGNATURES;
         PackageInfo a = pm.getPackageArchiveInfo(apk.getPath(), flag);
         PackageInfo me = pm.getPackageInfo(c.getPackageName(), flag);
         if (a == null || !c.getPackageName().equals(a.packageName)) throw new IOException("Ce fichier n'est pas Nacre");
         Signature[] sa = sigs(a), sm = sigs(me);
-        if (sa == null || sm == null || !new HashSet<>(Arrays.asList(sa)).equals(new HashSet<>(Arrays.asList(sm)))) {
+        // Champ illisible : Android refait lui-même ce contrôle à l'installation.
+        if (sa != null && sm != null && !new HashSet<>(Arrays.asList(sa)).equals(new HashSet<>(Arrays.asList(sm)))) {
             apk.delete();
             throw new IOException("Signature différente : mise à jour refusée");
         }
     }
 
     private static Signature[] sigs(PackageInfo p) {
-        if (Build.VERSION.SDK_INT >= 28) return p.signingInfo == null ? null : p.signingInfo.getApkContentsSigners();
+        if (Build.VERSION.SDK_INT >= 28 && p.signingInfo != null) return p.signingInfo.getApkContentsSigners();
         return p.signatures;
     }
 

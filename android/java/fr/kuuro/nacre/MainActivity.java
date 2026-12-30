@@ -84,10 +84,16 @@ public final class MainActivity extends Activity {
 
         root = new FrameLayout(this);
         root.setBackgroundColor(getColor(R.color.bg));
-        root.setOnApplyWindowInsetsListener((v, in) -> applyInsets(in));
+        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsets onApplyWindowInsets(View v, WindowInsets in) {
+                return applyInsets(in);
+            }
+        });
         buildWeb();
         setContentView(root);
         bars(isDark());
+        nameTask();
 
         // L'écran d'accueil reste affiché jusqu'au premier rendu de l'interface.
         root.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
@@ -98,11 +104,28 @@ public final class MainActivity extends Activity {
                 return true;
             }
         });
-        UI.postDelayed(this::markPainted, 4000);
+        UI.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                markPainted();
+            }
+        }, 4000);
 
         if (Build.VERSION.SDK_INT >= 33) {
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, new android.window.OnBackInvokedCallback() {
+                @Override
+                public void onBackInvoked() {
+                    back();
+                }
+            });
         }
+    }
+
+    /** Dans la liste des apps récentes, l'app porte le nom de son déguisement. */
+    void nameTask() {
+        String i = Bridge.currentIcon(this);
+        int l = i.equals("IconNotes") ? R.string.alias_notes : i.equals("IconMeteo") ? R.string.alias_meteo : i.equals("IconCalc") ? R.string.alias_calc : R.string.app_name;
+        setTaskDescription(new android.app.ActivityManager.TaskDescription(getString(l)));
     }
 
     void markPainted() {
@@ -226,8 +249,11 @@ public final class MainActivity extends Activity {
     }
 
     private void back() {
-        web.evaluateJavascript("window.__back ? window.__back() : false", v -> {
-            if (!"true".equals(v)) moveTaskToBack(true);
+        web.evaluateJavascript("window.__back ? window.__back() : false", new android.webkit.ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String v) {
+                if (!"true".equals(v)) moveTaskToBack(true);
+            }
         });
     }
 
@@ -282,9 +308,12 @@ public final class MainActivity extends Activity {
 
     static void emit(JSONObject o) {
         final String js = "window.__native && window.__native(" + o + ")";
-        UI.post(() -> {
-            MainActivity a = live.get();
-            if (a != null && a.web != null) a.web.evaluateJavascript(js, null);
+        UI.post(new Runnable() {
+            @Override
+            public void run() {
+                MainActivity a = live.get();
+                if (a != null && a.web != null) a.web.evaluateJavascript(js, null);
+            }
         });
     }
 
@@ -321,6 +350,7 @@ public final class MainActivity extends Activity {
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
             Uri u = r.getUrl();
+            if ("data".equals(u.getScheme())) return null;
             // L'interface ne charge jamais rien depuis Internet.
             if (!HOST.equals(u.getHost())) return reply(403, "Interdit", "text/plain", new ByteArrayInputStream(new byte[0]));
             String p = u.getPath() == null || u.getPath().equals("/") ? "/index.html" : u.getPath();
@@ -416,29 +446,32 @@ public final class MainActivity extends Activity {
         }
         final byte[] bytes = pendingExport;
         pendingExport = null;
-        new Thread(() -> {
-            try {
-                if (req == REQ_EXPORT && bytes != null) {
-                    OutputStream o = getContentResolver().openOutputStream(u, "wt");
-                    try {
-                        o.write(bytes);
-                    } finally {
-                        o.close();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    if (req == REQ_EXPORT && bytes != null) {
+                        OutputStream o = getContentResolver().openOutputStream(u, "wt");
+                        try {
+                            o.write(bytes);
+                        } finally {
+                            o.close();
+                        }
+                        send("toast", "text", "Fichier enregistré");
+                    } else if (req == REQ_IMPORT) {
+                        InputStream in = getContentResolver().openInputStream(u);
+                        byte[] all;
+                        try {
+                            all = Store.readAll(in, 24 * 1024 * 1024);
+                        } finally {
+                            in.close();
+                        }
+                        send("import", "data", Base64.encodeToString(all, Base64.NO_WRAP));
                     }
-                    send("toast", "text", "Fichier enregistré");
-                } else if (req == REQ_IMPORT) {
-                    InputStream in = getContentResolver().openInputStream(u);
-                    byte[] all;
-                    try {
-                        all = Store.readAll(in, 24 * 1024 * 1024);
-                    } finally {
-                        in.close();
-                    }
-                    send("import", "data", Base64.encodeToString(all, Base64.NO_WRAP));
+                } catch (Exception e) {
+                    Log.e("Nacre", "Fichier", e);
+                    send("toast", "text", req == REQ_EXPORT ? "Enregistrement impossible" : "Fichier illisible");
                 }
-            } catch (Exception e) {
-                Log.e("Nacre", "Fichier", e);
-                send("toast", "text", req == REQ_EXPORT ? "Enregistrement impossible" : "Fichier illisible");
             }
         }).start();
     }
@@ -469,7 +502,12 @@ public final class MainActivity extends Activity {
             return;
         }
         BiometricPrompt.Builder b = new BiometricPrompt.Builder(this).setTitle(title)
-                .setNegativeButton("Utiliser mon code", getMainExecutor(), (d, x) -> send("bio", "ok", ""));
+                .setNegativeButton("Utiliser mon code", getMainExecutor(), new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface d, int x) {
+                        send("bio", "ok", "");
+                    }
+                });
         if (Build.VERSION.SDK_INT >= 30) {
             b.setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK);
         }

@@ -38,7 +38,8 @@ export const native = {
   haptic: (k: 'tick' | 'light' | 'success' | 'error' | 'heavy' = 'light') => { if (N) N.haptic(k); },
   vibrate: (l: [number, number][]) => { if (N) N.vibrate(JSON.stringify(l)); else navigator.vibrate?.(l.map(x => x[0])); },
   bio: (title: string) => (N ? N.bio(title) : emit({ t: 'bio', ok: '' })),
-  schedule: (l: unknown[]) => { if (N) N.schedule(JSON.stringify(l)); else (window as any).__plan = l; },
+  schedule: (notes: unknown[], tpl: object = {}) => { if (N) N.schedule(JSON.stringify({ notes, tpl })); else (window as any).__plan = notes; },
+  /** Retire de l'écran les notifications d'un groupe ; le programme, lui, est recalculé. */
   cancel: (g: string) => N?.cancel(g),
   notify: (o: object) => N?.notify(JSON.stringify(o)),
   askNotifications: () => (N ? N.askNotifications() : emit({ t: 'perm' })),

@@ -68,18 +68,23 @@ def melt(objs, mat, voxel=.035, smooth=14):
     r = o.modifiers.new('r', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = voxel; r.use_smooth_shade = True; s = o.modifiers.new('s', 'SMOOTH'); s.factor = .8; s.iterations = smooth; b = o.modifiers.new('b', 'SUBSURF'); b.levels = b.render_levels = 1
     o.data.materials.clear(); o.data.materials.append(mat); return o
 
-def petal(mat, L=1.3, W=.62, open_=1.0, curl=.5, z=0, turn=0, r0=.06, thick=.07, cup=.42, wave=.05):
-    """Pétale charnu et arrondi : open_ = ouverture à la base, curl = retour vers l'extérieur au bout."""
-    nu, nv = 30, 19; P = np.zeros((nu, nv, 3)); C = np.zeros((nu, nv)); x = r0; h = z; a0 = math.pi / 2 - open_
-    for i in range(nu):
-        u = i / (nu - 1); w = W * (1 - (2 * min(1, .1 + .9 * u) - 1.16) ** 4 / 1.82) ** .5 * (.34 + .66 * min(1, u * 2.1)) if u < 1 else W * .30
-        w *= 1 - max(0, u - .86) ** 2 * 26; w = max(w, W * .16); ang = a0 + .55 * math.sin(u * math.pi * .5) - curl * u ** 1.7
-        if i: x += L / (nu - 1) * math.cos(ang); h += L / (nu - 1) * math.sin(ang)
-        for j in range(nv):
-            v = j / (nv - 1) * 2 - 1; c = cup * v * v * w * (1 - .55 * u); e = wave * math.sin(v * 5 + turn * 3) * u ** 3 * abs(v)
-            P[i, j] = (x - c * math.sin(ang), v * w * (1 - .1 * v * v), h + c * math.cos(ang) + e); C[i, j] = u
-    c, s = math.cos(turn), math.sin(turn); R = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]]); o = grid('petale', P @ R.T, mat, solid=thick, sub=2)
-    at = o.data.attributes.new('u', 'FLOAT', 'POINT'); at.data.foreach_set('value', C.reshape(-1)); return o
+def disque(n=26):
+    """Grille carrée ramenée à un disque : bord lisse, sans coin ni pincement au centre. a = longueur, b = largeur, dans [-1, 1]."""
+    t = np.linspace(-1, 1, n); X, Y = np.meshgrid(t, t, indexing='ij'); return X * np.sqrt(1 - Y ** 2 / 2), Y * np.sqrt(1 - X ** 2 / 2)
+def tissu(P, U, mat, thick, sub=2):
+    o = grid('petale', P, mat, solid=thick, sub=sub); at = o.data.attributes.new('u', 'FLOAT', 'POINT'); at.data.foreach_set('value', U.reshape(-1).astype('f')); return o
+def petal(mat, L=1.3, W=.62, open_=1.0, curl=.5, z=0, turn=0, r0=.06, thick=.07, cup=.42, wave=.05, tw=.12):
+    """Pétale charnu au contour rond : open_ = ouverture à la base, curl = retour vers l'extérieur au bout, tw = un bord devant et l'autre derrière, pour que les pétales s'imbriquent."""
+    a, b = disque(); U = (a + 1) / 2; k = np.linspace(0, 1, 400); ang = math.pi / 2 - open_ + .55 * np.sin(k * math.pi / 2) - curl * k ** 1.7
+    X = r0 + np.concatenate([[0], np.cumsum(np.cos(ang[1:]))]) * L / 399; H = z + np.concatenate([[0], np.cumsum(np.sin(ang[1:]))]) * L / 399
+    x, h, g = (np.interp(U, k, q) for q in (X, H, ang)); s = np.clip(U / .55, 0, 1); w = W * 1.06 * (1 + .2 * a) * (.5 + .5 * s * s * (3 - 2 * s)); y = b * w
+    c = cup * (y / W) ** 2 * W * (1 - .5 * U) + tw * b * np.sin(math.pi * np.clip(U, .12, .5)); e = wave * np.sin(b * 4 + turn * 3) * U ** 3 * np.abs(b)
+    P = np.stack([x - c * np.sin(g), y, h + c * np.cos(g) + e], -1); c, s = math.cos(turn), math.sin(turn); return tissu(P @ np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]]).T, U, mat, thick)
+def corolle(mat, turn, R=.95, H=2.35, z=-1.12, half=1.16, flare=.16, tip=.1, thick=.06):
+    """Pétale de tulipe : il épouse un œuf, avec une nervure douce et le bout qui s'ouvre à peine."""
+    a, b = disque(34); U = (a + 1) / 2; prof = np.sin(math.pi * (.07 + .70 * U ** .86)) ** .8; r = R * prof + flare * np.clip(U - .72, 0, 1) ** 2 * 9
+    lat = b * (1 - .30 * np.clip(U - .55, 0, 1) ** 1.2 * 1.6); phi = turn + half * lat * (.72 + .28 * np.sin(math.pi * np.clip(U * 1.15, 0, 1))); r = r + .06 * np.exp(-(lat / .16) ** 2) * U * (1 - .4 * U) - .05 * lat ** 2
+    h = z + H * U + tip * np.exp(-(lat / .28) ** 2) * U ** 6; return tissu(np.stack([r * np.cos(phi), r * np.sin(phi), h], -1), U, mat, thick)
 
 def soie(name, base, mid, tip, sss=.25, rough=.42, iri=.25, glow=.42):
     """Pétale : couleur du cœur vers la pointe, matière satinée qui laisse passer la lumière."""
@@ -92,8 +97,8 @@ def shot(name):
 
 def flower(name, c1, c2, layers, pearl=.3, pz=.34, tilt=.62, turn=.2, scale=1.0, y=0, pc=PERLE):
     reset(); A, B = soie('a', *c1), soie('b', *c2); objs = []
-    for k, (n, L, W, op, cu, z, off) in enumerate(layers):
-        for i in range(n): objs.append(petal(A if k % 2 == 0 else B, L * (1 + .04 * math.sin(i * 2.4 + k)), W, op + .05 * math.sin(i * 1.7 + k), cu, z, off + i * 2 * math.pi / n))
+    for k, (n, L, W, op, cu, z, off, *tw) in enumerate(layers):
+        for i in range(n): objs.append(petal(A if k % 2 == 0 else B, L * (1 + .04 * math.sin(i * 2.4 + k)), W, op + .05 * math.sin(i * 1.7 + k), cu, z, off + i * 2 * math.pi / n, tw=tw[0] if tw else .12))
     if pearl: objs.append(sphere(pearl, (0, 0, pz), nacre('p', *pc, iri=.8, rough=.16, coat=1, sss=.35)))
     e = link(bpy.data.objects.new('e', None))
     for o in objs: o.parent = e
@@ -101,8 +106,20 @@ def flower(name, c1, c2, layers, pearl=.3, pz=.34, tilt=.62, turn=.2, scale=1.0,
 
 def perle(name='perle', c=PERLE, r=1.32):
     reset(); sphere(r, (0, 0, 0), nacre('p', *c, iri=.85, rough=.2, coat=1, sss=.4, spread=1.35)); shot(name)
-def fleur(): flower('fleur', ('#ea3d72', '#ff8fa9', '#ffc6bf', .25, .42, .25, .27), ('#f1628a', '#ffa3b1', '#ffd6cc', .25, .42, .25, .27), [(6, 1.5, .68, 1.2, .5, -.05, 0), (6, 1.22, .58, .86, .5, 0, .52), (5, .86, .46, .5, .3, .04, .2)], .3, .5, tilt=.8, y=-.16, scale=1.04)
-def bouton(): flower('bouton', ('#5577ee', '#8ea6fb', '#c3cefc', .25, .4, .3, .22), ('#7690f6', '#a5b6fd', '#d3dafd', .25, .4, .3, .22), [(4, 2.75, 1.0, .5, .8, -1.32, .4), (3, 2.7, .95, .38, .8, -1.3, 1.0)], 0, tilt=.2, turn=.35, scale=.97)
+def fleur(name='fleur', V=int(os.environ.get('V', 1))):
+    c1, c2 = ('#ea3d72', '#ff8fa9', '#ffc6bf', .25, .42, .25, .27), ('#f1628a', '#ffa3b1', '#ffd6cc', .25, .42, .25, .27); ext = [(6, 1.5, .70, 1.24, .5, -.05, 0), (6, 1.2, .62, .98, .46, 0, .52)]
+    flower(name, c1, c2, ext + [[(4, .8, .62, .8, .1, .06, .2, .24)], [], [(3, .78, .72, .86, .1, .06, .2, .3)]][V], [.3, .38, .3][V], [.52, .42, .5][V], tilt=.8, y=-.16, scale=1.04)
+def bouton():
+    """Une tulipe encore fermée : la phase où le corps prépare l'ovulation."""
+    reset(); A = soie('a', '#5a7bf0', '#93abfc', '#dbe3ff', .25, .36, .4, .2); B = soie('b', '#4a69e2', '#839df8', '#c6d3ff', .25, .36, .4, .2); T = lum(nacre('t', '#d5efe4', '#a5d8c3', '#6cb99c', iri=.35, rough=.35, sss=.2, axis=(-.8, -.4, .3), spread=.8), .16); objs = [sphere(.52, (0, 0, -.72), B, (1, 1, .9))]
+    for i in range(3): objs.append(corolle(B, 1.05 + i * 2 * math.pi / 3, R=.84, H=2.42, half=1.1, flare=.05)); objs.append(corolle(A, i * 2 * math.pi / 3 - .55, R=.95, H=2.2, half=1.14, flare=.2))
+    n = 60; P = np.zeros((n, 20, 3))
+    for i in range(n):
+        t = i / (n - 1); x = .34 * t ** 2; zc = -1.02 - .92 * t; rr = .11 * (1 + .1 * t) * math.sqrt(max(.02, 1 - max(0, (t - .9) / .1) ** 2))
+        for j in range(20): q = j / 20 * 2 * math.pi; P[n - 1 - i, j] = (x + rr * math.cos(q), rr * math.sin(q), zc)
+    objs.append(grid('tige', P, T, wrap_v=True, sub=1)); e = link(bpy.data.objects.new('e', None))
+    for o in objs: o.parent = e
+    e.rotation_euler = (.16, .16, 1.7); e.scale = (.86,) * 3; e.location = (-.06, 0, .26); shot('bouton')
 def goutte():
     reset(); m = nacre('g', '#fff0f0', '#ff9db4', '#e2406f', iri=.5, rough=.12, coat=1, sss=.7, spread=1.25)
     nu, nv = 90, 96; P = np.zeros((nu, nv, 3))

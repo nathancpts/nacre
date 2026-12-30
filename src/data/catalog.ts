@@ -320,7 +320,7 @@ export const CATS: Cat[] = [
     nest|Envie de tout ranger|envie de ranger
     intuition|Intuition|intuition
     pride|Fière de mon corps|fiere de mon corps`) },
-  { id: 'preg', l: 'Signes de grossesse', q: 'Comment va ton corps ?', ic: 'Baby', color: 'preg', group: 'grossesse', show: 'preg', none: 'ok', why: 'La plupart sont bénins. Ceux marqués d’un point demandent un appel à la maternité.', items: I(`
+  { id: 'preg', l: 'Signes de grossesse', q: 'Comment va ton corps ?', ic: 'BabyCarriage', color: 'preg', group: 'grossesse', show: 'preg', none: 'ok', why: 'La plupart sont bénins. Ceux marqués d’un point demandent un appel à la maternité.', items: I(`
     ok|Tout va bien|
     morning|Nausées|
     heartburn|Brûlures d’estomac|

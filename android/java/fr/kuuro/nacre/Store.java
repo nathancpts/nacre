@@ -41,7 +41,32 @@ final class Store {
 
     /* ---------- API ---------- */
 
+    /** Le coffre du téléphone rend-il la clé ? Plusieurs essais : il répond parfois en retard après un démarrage. */
+    static synchronized boolean ready(Context c) {
+        for (int i = 0; i < 4; i++) {
+            try {
+                key(c);
+                return true;
+            } catch (Exception e) {
+                Log.w(TAG, "Coffre indisponible", e);
+            }
+            try {
+                Thread.sleep(150L * (i + 1));
+            } catch (InterruptedException e) {
+                break;
+            }
+        }
+        return false;
+    }
+
     static synchronized String read(Context c, String name) {
+        try {
+            key(c);
+        } catch (Exception e) {
+            // Sans clé, le fichier n'est pas abîmé : on n'y touche pas.
+            Log.w(TAG, "Lecture reportée : " + name, e);
+            return null;
+        }
         File f = new File(c.getFilesDir(), name + ".bin");
         File bak = new File(c.getFilesDir(), name + ".bak");
         for (File file : new File[] {f, bak}) {
@@ -87,7 +112,12 @@ final class Store {
 
     static void writeAsync(Context c, String name, String text) {
         final Context app = c.getApplicationContext();
-        last = IO.submit(() -> write(app, name, text));
+        last = IO.submit(new Runnable() {
+            @Override
+            public void run() {
+                write(app, name, text);
+            }
+        });
     }
 
     /** Attend la fin des écritures en cours (appelé quand l'app passe en arrière-plan). */
@@ -104,7 +134,22 @@ final class Store {
         File[] all = c.getFilesDir().listFiles();
         if (all == null) return;
         for (File f : all) {
-            if (f.isFile() && !f.getName().equals("cle.bin")) f.delete();
+            if (f.isFile() && !f.getName().startsWith("cle.")) f.delete();
+        }
+    }
+
+    /** Dernier recours, demandé par l'utilisatrice : nouvelle clé, journal vide. */
+    static synchronized void reset(Context c) {
+        wipe(c);
+        new File(c.getFilesDir(), "cle.bin").delete();
+        new File(c.getFilesDir(), "cle.raw").delete();
+        dataKey = null;
+        try {
+            KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
+            ks.load(null);
+            ks.deleteEntry(ALIAS);
+        } catch (Exception e) {
+            Log.w(TAG, "Ancienne clé non supprimée", e);
         }
     }
 
@@ -150,7 +195,10 @@ final class Store {
             byte[] box = readAll(f);
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
             int n = box[1];
-            cipher.init(Cipher.DECRYPT_MODE, wrapKey(), new GCMParameterSpec(128, box, 2, n));
+            SecretKey wrap = storedKey();
+            // Ne jamais créer une nouvelle clé ici : l'ancienne serait perdue, et le journal avec.
+            if (wrap == null) throw new IOException("Clé absente du coffre");
+            cipher.init(Cipher.DECRYPT_MODE, wrap, new GCMParameterSpec(128, box, 2, n));
             dataKey = new SecretKeySpec(cipher.doFinal(box, 2 + n, box.length - 2 - n), "AES");
             return dataKey;
         }
@@ -164,7 +212,8 @@ final class Store {
         File target;
         try {
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-            cipher.init(Cipher.ENCRYPT_MODE, wrapKey());
+            SecretKey wrap = storedKey();
+            cipher.init(Cipher.ENCRYPT_MODE, wrap != null ? wrap : newKey());
             box = pack(cipher.getIV(), cipher.doFinal(raw));
             target = f;
         } catch (Exception e) {
@@ -184,11 +233,13 @@ final class Store {
         return dataKey;
     }
 
-    private static SecretKey wrapKey() throws Exception {
+    private static SecretKey storedKey() throws Exception {
         KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
         ks.load(null);
-        KeyStore.Entry e = ks.getEntry(ALIAS, null);
-        if (e instanceof KeyStore.SecretKeyEntry) return ((KeyStore.SecretKeyEntry) e).getSecretKey();
+        return (SecretKey) ks.getKey(ALIAS, null);
+    }
+
+    private static SecretKey newKey() throws Exception {
         KeyGenerator g = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
         g.init(new KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)

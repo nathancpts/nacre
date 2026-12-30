@@ -14,7 +14,7 @@ export function phrase(st: State, m: Model): string {
     if (m.cur.onPeriod && !k?.pause) return `Jour ${m.cur.day} de saignements`;
     if (k?.pause) return `Semaine de pause, ${k.text.charAt(0).toLowerCase()}${k.text.slice(1)}`;
     if (k) return k.text;
-    return scheme(st.contra) && !st.contra.start ? (st.contra.method === 'pill' ? 'Quand as-tu commencé ta plaquette ?' : 'Quand as-tu posé ta contraception ?') : 'Ton suivi sous contraception';
+    return scheme(st.contra) && !st.contra.start ? (st.contra.method === 'pill' ? 'Quand as-⁠tu commencé ta plaquette ?' : 'Quand as-⁠tu posé ta contraception ?') : 'Ton suivi sous contraception';
   }
   if (m.cur.onPeriod) { const left = m.rp[m.rp.length - 1].e - T; return left > 0 ? `Jour ${m.cur.day} de tes règles, encore ${plural(left, 'jour')} environ` : 'Sans doute le dernier jour de tes règles'; }
   const n = m.next!;

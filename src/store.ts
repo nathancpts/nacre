@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { iso, isoOf, num } from './core/date.ts';
 import { applyFlow, endPeriod, startPeriod, toggleDay } from './core/cycles.ts';
 import { buildModel, type Model } from './core/model.ts';
-import { plan } from './core/notify.ts';
+import { plan, templates } from './core/notify.ts';
 import { defaults, emptyLog, type DayLog, type Flow, type PadUse, type State } from './core/types.ts';
 import { cat, padOf } from './data/catalog.ts';
 import { native, onNative, type Msg } from './native/bridge.ts';
@@ -15,16 +15,19 @@ const merge = (raw: any): State => {
 export const readState = (txt: string): State | null => { try { const o = JSON.parse(txt); return o && o.v === 1 && o.profile ? merge(o) : null; } catch { return null; } };
 
 let file = 'journal';
-let state: State = readState(native.load(file)) ?? defaults();
+const raw = native.load(file);
+/** Le coffre du téléphone n'a pas rendu la clé : on n'écrit rien, pour ne jamais recouvrir un journal intact. */
+export const vaultClosed = raw === '!';
+let state: State = readState(raw) ?? defaults();
 let today = num(isoOf(new Date()));
 let model: Model | null = null;
 const subs = new Set<() => void>();
 let timer: ReturnType<typeof setTimeout> | undefined, planTimer: ReturnType<typeof setTimeout> | undefined;
 
 const ping = () => subs.forEach(f => f());
-export const flush = () => { if (timer) { clearTimeout(timer); timer = undefined; native.save(file, JSON.stringify(state)); } if (planTimer) { clearTimeout(planTimer); planTimer = undefined; reschedule(); } };
+export const flush = () => { if (vaultClosed) return; if (timer) { clearTimeout(timer); timer = undefined; native.save(file, JSON.stringify(state)); } if (planTimer) { clearTimeout(planTimer); planTimer = undefined; reschedule(); } };
 const persist = () => { clearTimeout(timer); timer = setTimeout(flush, 220); };
-const reschedule = () => { if (file === 'journal' && state.onboarded) { try { native.schedule(plan(state, getModel(), Date.now())); } catch (e) { console.error('plan', e); } } };
+const reschedule = () => { if (file === 'journal' && state.onboarded) { try { native.schedule(plan(state, getModel(), Date.now()), templates(state)); } catch (e) { console.error('plan', e); } } };
 const replan = () => { clearTimeout(planTimer); planTimer = setTimeout(() => { planTimer = undefined; reschedule(); }, 900); };
 
 export const getState = () => state;
@@ -74,6 +77,7 @@ export const removePad = (d: number, i: number) => act(s => { const l = logOf(s,
 /* ---------- Réponses données depuis les notifications ---------- */
 
 export function drain() {
+  if (vaultClosed) return;
   const evs = native.events();
   if (!evs.length) return;
   act(s => {

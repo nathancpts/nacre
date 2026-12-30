@@ -19,16 +19,19 @@ public final class QuickTile extends TileService {
 
     @Override
     public void onClick() {
-        Runnable open = () -> {
-            if (Build.VERSION.SDK_INT >= 34) {
-                PendingIntent pi = Notifier.openIntent(this, "log", 7001);
-                startActivityAndCollapse(pi);
-            } else {
-                Intent i = new Intent(this, MainActivity.class)
-                        .setAction("fr.kuuro.nacre.OPEN")
-                        .setData(Uri.parse("nacre://open/log"))
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                startActivityAndCollapse(i);
+        Runnable open = new Runnable() {
+            @Override
+            public void run() {
+                if (Build.VERSION.SDK_INT >= 34) {
+                    PendingIntent pi = Notifier.openIntent(QuickTile.this, "log", 7001);
+                    startActivityAndCollapse(pi);
+                } else {
+                    Intent i = new Intent(QuickTile.this, MainActivity.class)
+                            .setAction("fr.kuuro.nacre.OPEN")
+                            .setData(Uri.parse("nacre://open/log"))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                    startActivityAndCollapse(i);
+                }
             }
         };
         if (isLocked()) unlockAndRun(open);

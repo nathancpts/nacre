@@ -3,5 +3,5 @@ import './styles/app.css';
 import { App } from './App.tsx';
 import { drain } from './store.ts';
 
-drain();
-createRoot(document.getElementById('root')!).render(<App />);
+// Moteur web trop ancien : garde.js a déjà affiché le message.
+if (!(window as any).__vieux) { drain(); createRoot(document.getElementById('root')!).render(<App />); }

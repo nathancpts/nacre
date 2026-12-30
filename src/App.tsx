@@ -1,8 +1,8 @@
 import { Component, useCallback, useEffect, useState, type ComponentType, type ReactNode } from 'react';
-import { getState, isDecoy, periodStart, switchFile, useStore } from './store.ts';
+import { getState, isDecoy, periodStart, switchFile, useStore, vaultClosed } from './store.ts';
 import { hashPin } from './lock.ts';
 import { native, onNative, type Insets } from './native/bridge.ts';
-import { back, closeDialog, closeToast, go, guards, navState, openSheet, toast, useNav, type Tab } from './ui/nav.ts';
+import { ask, back, closeDialog, closeToast, go, guards, navState, openSheet, toast, useNav, type Tab } from './ui/nav.ts';
 import { Btn, Icon, Page, cx } from './ui/kit.tsx';
 import { PearlDefs } from './ui/dial.tsx';
 import { Forme } from './ui/forme.tsx';
@@ -59,6 +59,9 @@ function Lock({ open }: { open: () => void }) {
   return <div className="screen" style={{ zIndex: 80, display: 'grid', placeItems: 'center', padding: 'calc(var(--st) + 20px) 24px calc(var(--sb) + 20px)' }}><div className="wash" /><div style={{ position: 'relative', width: '100%' }}><div style={{ display: 'grid', placeItems: 'center', marginBottom: 10 }}><Forme n="perle" size={92} /></div><PinPad title="Ton code" sub={msg} on={v => void go1(v)} bio={s.bio ? bio : undefined} err={err} /></div></div>;
 }
 
+/** Le coffre du téléphone ne rend pas la clé : le journal est intact, on ne touche à rien. */
+const Vault = () => <div className="screen"><div className="wash" /><div className="scroll" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: 'calc(var(--st) + 24px) 24px calc(var(--sb) + 26px)' }}><Forme n="perle" size={150} style={{ margin: '0 0 10px -14px' }} /><h1 className="lt" style={{ padding: '0 0 10px' }}>Le coffre de ton téléphone ne répond pas</h1><p className="lead" style={{ margin: 0 }}>Ton journal est toujours là, mais Android n’a pas rendu la clé qui le protège. Redémarre le téléphone, puis rouvre Nacre.</p><div className="gap" style={{ marginTop: 28 }}><Btn on={() => location.reload()}>Réessayer</Btn><Btn k="soft" on={() => ask({ title: 'Repartir de zéro ?', text: 'Le journal protégé par l’ancienne clé sera effacé. Si tu as une sauvegarde, tu pourras la restaurer juste après.', ok: 'Tout effacer', danger: true, run: () => { native.wipe(); location.reload(); } })}>Repartir d’un journal vide</Btn></div></div></div>;
+
 export function App() {
   const st = useStore(), nav = useNav(), s = st.settings, [locked, setLocked] = useState(!!s.lock && !!s.pin), [seen, setSeen] = useState<Set<Tab>>(new Set(['home'])), [sys, setSys] = useState(() => native.info().dark);
   const dark = s.theme === 'dark' || (s.theme === 'auto' && sys);
@@ -76,12 +79,13 @@ export function App() {
       else if (m.t === 'route') openRoute(m.route);
     });
     const mq = matchMedia('(prefers-color-scheme: dark)'), f = () => setSys(native.info().dark); mq.addEventListener('change', f);
-    requestAnimationFrame(() => requestAnimationFrame(() => native.ready()));
+    requestAnimationFrame(() => requestAnimationFrame(() => native.ready())); setTimeout(() => native.ready(), 400);
     const r = native.takeRoute(); if (r && getState().onboarded) setTimeout(() => openRoute(r), 60);
     if (getState().settings.autoUpdate) setTimeout(() => checkUpdate(), 2500);
     return () => { off(); mq.removeEventListener('change', f); };
   }, []);
   const unlock = useCallback(() => setLocked(false), []);
+  if (vaultClosed) return <div className="app"><PearlDefs /><Vault /><Overlay /></div>;
   if (locked) return <div className="app"><PearlDefs /><Lock open={unlock} /></div>;
   if (!st.onboarded) return <div className="app"><PearlDefs /><Onboarding /><Overlay /></div>;
   const deep = nav.stack.some(x => !x.out);

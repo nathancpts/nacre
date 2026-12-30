@@ -46,6 +46,8 @@ final class Bridge {
     @JavascriptInterface
     public String load(String name) {
         check(name);
+        // « ! » : le coffre du téléphone ne répond pas, l'interface prévient au lieu de repartir de zéro.
+        if (!Store.ready(a)) return "!";
         String s = Store.read(a, name);
         return s == null ? "" : s;
     }
@@ -65,7 +67,8 @@ final class Bridge {
     public void wipe() {
         Notifier.setSchedule(a, "[]");
         Store.flush();
-        Store.wipe(a);
+        if (Store.ready(a)) Store.wipe(a);
+        else Store.reset(a);
         a.getSharedPreferences("reglages", 0).edit().clear().apply();
         a.getSystemService(NotificationManager.class).cancelAll();
     }
@@ -98,7 +101,7 @@ final class Bridge {
             o.put("bio", canBio());
             o.put("insets", new JSONObject(a.insets()));
             o.put("debug", a.debuggable());
-            o.put("icon", currentIcon());
+            o.put("icon", currentIcon(a));
         } catch (Exception ignored) {
         }
         return o.toString();
@@ -111,12 +114,22 @@ final class Bridge {
 
     @JavascriptInterface
     public void ready() {
-        a.runOnUiThread(a::markPainted);
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                a.markPainted();
+            }
+        });
     }
 
     @JavascriptInterface
     public void bars(boolean dark) {
-        a.runOnUiThread(() -> a.bars(dark));
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                a.bars(dark);
+            }
+        });
     }
 
     /** Thème choisi dans l'app : Android l'applique aussi à l'écran de lancement (Android 12 et plus). */
@@ -133,17 +146,23 @@ final class Bridge {
 
     @JavascriptInterface
     public void secure(boolean on) {
-        a.runOnUiThread(() -> {
-            if (on) a.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-            else a.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (on) a.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                else a.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            }
         });
     }
 
     @JavascriptInterface
     public void keepOn(boolean on) {
-        a.runOnUiThread(() -> {
-            if (on) a.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-            else a.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (on) a.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else a.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            }
         });
     }
 
@@ -157,7 +176,12 @@ final class Bridge {
             case "tick": c = HapticFeedbackConstants.CLOCK_TICK; break;
             default: c = HapticFeedbackConstants.VIRTUAL_KEY;
         }
-        a.runOnUiThread(() -> a.web.performHapticFeedback(c));
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                a.web.performHapticFeedback(c);
+            }
+        });
     }
 
     /** [[durée, intensité 0-255], ...] ; un tableau vide arrête la vibration. */
@@ -183,6 +207,14 @@ final class Bridge {
     }
 
     private boolean canBio() {
+        try {
+            return hasBio();
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private boolean hasBio() {
         if (Build.VERSION.SDK_INT < 28) return false;
         if (Build.VERSION.SDK_INT >= 30) {
             return a.getSystemService(BiometricManager.class).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS;
@@ -195,7 +227,12 @@ final class Bridge {
 
     @JavascriptInterface
     public void bio(String title) {
-        a.runOnUiThread(() -> a.bio(title));
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                a.bio(title);
+            }
+        });
     }
 
     /* ---------- Notifications ---------- */
@@ -207,7 +244,7 @@ final class Bridge {
 
     @JavascriptInterface
     public void cancel(String group) {
-        Notifier.cancelGroup(a, group);
+        Notifier.cancelGroup(a, group, 0);
     }
 
     @JavascriptInterface
@@ -220,7 +257,12 @@ final class Bridge {
 
     @JavascriptInterface
     public void askNotifications() {
-        a.runOnUiThread(a::askNotifications);
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                a.askNotifications();
+            }
+        });
     }
 
     @JavascriptInterface
@@ -236,11 +278,14 @@ final class Bridge {
         } else {
             i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg);
         }
-        a.runOnUiThread(() -> {
-            try {
-                a.startActivity(i);
-            } catch (Exception e) {
-                a.startActivity(new Intent(Settings.ACTION_SETTINGS));
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    a.startActivity(i);
+                } catch (Exception e) {
+                    a.startActivity(new Intent(Settings.ACTION_SETTINGS));
+                }
             }
         });
     }
@@ -249,36 +294,44 @@ final class Bridge {
 
     @JavascriptInterface
     public void open(String url) {
-        a.runOnUiThread(() -> a.openExternal(url));
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                a.openExternal(url);
+            }
+        });
     }
 
     @JavascriptInterface
     public void share(String json) {
-        a.runOnUiThread(() -> {
-            try {
-                JSONObject o = new JSONObject(json);
-                Intent i = new Intent(Intent.ACTION_SEND);
-                String text = o.optString("text", "");
-                if (o.has("data")) {
-                    String name = o.optString("name", "nacre.png").replaceAll("[^A-Za-z0-9._ -]", "");
-                    File f = new File(ShareProvider.dir(a), name);
-                    OutputStream out = new FileOutputStream(f);
-                    try {
-                        out.write(Base64.decode(o.getString("data"), Base64.DEFAULT));
-                    } finally {
-                        out.close();
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    JSONObject o = new JSONObject(json);
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    String text = o.optString("text", "");
+                    if (o.has("data")) {
+                        String name = o.optString("name", "nacre.png").replaceAll("[^A-Za-z0-9._ -]", "");
+                        File f = new File(ShareProvider.dir(a), name);
+                        OutputStream out = new FileOutputStream(f);
+                        try {
+                            out.write(Base64.decode(o.getString("data"), Base64.DEFAULT));
+                        } finally {
+                            out.close();
+                        }
+                        Uri u = Uri.parse("content://" + ShareProvider.AUTHORITY + "/" + Uri.encode(name));
+                        i.setType(o.optString("mime", "image/png")).putExtra(Intent.EXTRA_STREAM, u)
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        i.setClipData(ClipData.newRawUri(name, u));
+                    } else {
+                        i.setType("text/plain");
                     }
-                    Uri u = Uri.parse("content://" + ShareProvider.AUTHORITY + "/" + Uri.encode(name));
-                    i.setType(o.optString("mime", "image/png")).putExtra(Intent.EXTRA_STREAM, u)
-                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    i.setClipData(ClipData.newRawUri(name, u));
-                } else {
-                    i.setType("text/plain");
+                    if (!text.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, text);
+                    a.startActivity(Intent.createChooser(i, o.optString("title", "Partager")));
+                } catch (Exception e) {
+                    android.util.Log.e("Nacre", "Partage", e);
                 }
-                if (!text.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, text);
-                a.startActivity(Intent.createChooser(i, o.optString("title", "Partager")));
-            } catch (Exception e) {
-                android.util.Log.e("Nacre", "Partage", e);
             }
         });
     }
@@ -286,22 +339,37 @@ final class Bridge {
     @JavascriptInterface
     public void exportFile(String name, String mime, String base64) {
         byte[] data = Base64.decode(base64, Base64.DEFAULT);
-        a.runOnUiThread(() -> a.export(name, mime, data));
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                a.export(name, mime, data);
+            }
+        });
     }
 
     @JavascriptInterface
     public void importFile() {
-        a.runOnUiThread(a::pickFile);
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                a.pickFile();
+            }
+        });
     }
 
     @JavascriptInterface
     public void print(String html, String title) {
-        a.runOnUiThread(() -> a.print(html, title));
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                a.print(html, title);
+            }
+        });
     }
 
     /* ---------- Déguisement de l'icône ---------- */
 
-    private String currentIcon() {
+    static String currentIcon(android.content.Context a) {
         PackageManager pm = a.getPackageManager();
         for (int i = 0; i < ICONS.length; i++) {
             int st = pm.getComponentEnabledSetting(new ComponentName(a, a.getPackageName() + "." + ICONS[i]));
@@ -325,26 +393,35 @@ final class Bridge {
                         PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
             }
         }
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                a.nameTask();
+            }
+        });
     }
 
     /* ---------- Internet (articles, études, mises à jour) ---------- */
 
     @JavascriptInterface
     public void http(String id, String url) {
-        NET.submit(() -> {
-            JSONObject o = new JSONObject();
-            try {
-                o.put("t", "http").put("id", id);
-                int[] st = new int[1];
-                String body = Http.text(url, st);
-                o.put("status", st[0]).put("body", body);
-            } catch (Exception e) {
+        NET.submit(new Runnable() {
+            @Override
+            public void run() {
+                JSONObject o = new JSONObject();
                 try {
-                    o.put("status", 0).put("body", String.valueOf(e.getMessage()));
-                } catch (Exception ignored) {
+                    o.put("t", "http").put("id", id);
+                    int[] st = new int[1];
+                    String body = Http.text(url, st);
+                    o.put("status", st[0]).put("body", body);
+                } catch (Exception e) {
+                    try {
+                        o.put("status", 0).put("body", String.valueOf(e.getMessage()));
+                    } catch (Exception ignored) {
+                    }
                 }
+                MainActivity.emit(o);
             }
-            MainActivity.emit(o);
         });
     }
 
@@ -359,31 +436,42 @@ final class Bridge {
 
     @JavascriptInterface
     public void checkUpdate() {
-        NET.submit(() -> {
-            try {
-                JSONObject o = Updater.check(a);
-                update(o.getBoolean("isNew") ? "available" : "none", "meta", o);
-            } catch (Exception e) {
-                update("error", "message", e instanceof java.net.UnknownHostException ? "Pas de connexion" : String.valueOf(e.getMessage()));
+        NET.submit(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    JSONObject o = Updater.check(a);
+                    update(o.getBoolean("isNew") ? "available" : "none", "meta", o);
+                } catch (Exception e) {
+                    update("error", "message", e instanceof java.net.UnknownHostException ? "Pas de connexion" : String.valueOf(e.getMessage()));
+                }
             }
         });
     }
 
     @JavascriptInterface
     public void installUpdate(String meta) {
-        NET.submit(() -> {
-            try {
-                if (!a.getPackageManager().canRequestPackageInstalls()) {
-                    update("permission", null, null);
-                    return;
+        NET.submit(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    if (!a.getPackageManager().canRequestPackageInstalls()) {
+                        update("permission", null, null);
+                        return;
+                    }
+                    File f = Updater.download(a, new JSONObject(meta), new Updater.Progress() {
+                        @Override
+                        public void on(int p) {
+                            update("progress", "percent", p);
+                        }
+                    });
+                    update("installing", null, null);
+                    Store.flush();
+                    Updater.install(a, f);
+                } catch (Exception e) {
+                    android.util.Log.e("Nacre", "Mise à jour", e);
+                    update("error", "message", e instanceof java.net.UnknownHostException ? "Pas de connexion" : String.valueOf(e.getMessage()));
                 }
-                File f = Updater.download(a, new JSONObject(meta), p -> update("progress", "percent", p));
-                update("installing", null, null);
-                Store.flush();
-                Updater.install(a, f);
-            } catch (Exception e) {
-                android.util.Log.e("Nacre", "Mise à jour", e);
-                update("error", "message", e instanceof java.net.UnknownHostException ? "Pas de connexion" : String.valueOf(e.getMessage()));
             }
         });
     }

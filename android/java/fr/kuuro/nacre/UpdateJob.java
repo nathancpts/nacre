@@ -29,22 +29,25 @@ public final class UpdateJob extends JobService {
     public boolean onStartJob(JobParameters p) {
         SharedPreferences sp = getSharedPreferences("reglages", 0);
         if (!sp.getBoolean("autoUpdate", true)) return false;
-        new Thread(() -> {
-            try {
-                JSONObject o = Updater.check(this);
-                int code = o.getInt("versionCode");
-                if (o.getBoolean("isNew") && sp.getInt("annonce", 0) < code) {
-                    sp.edit().putInt("annonce", code).apply();
-                    boolean discreet = sp.getBoolean("discret", false);
-                    Notifier.show(this, new JSONObject()
-                            .put("id", 9001).put("ch", "app").put("open", "update")
-                            .put("title", discreet ? "Mise à jour disponible" : "Nacre " + o.optString("versionName") + " est disponible")
-                            .put("body", discreet ? "Touche pour l'installer." : o.optString("title", "Touche pour voir les nouveautés et l'installer."))
-                            .put("actions", new JSONArray().put(new JSONObject().put("label", "Installer").put("open", "update"))));
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    JSONObject o = Updater.check(UpdateJob.this);
+                    int code = o.getInt("versionCode");
+                    if (o.getBoolean("isNew") && sp.getInt("annonce", 0) < code) {
+                        sp.edit().putInt("annonce", code).apply();
+                        boolean discreet = sp.getBoolean("discret", false);
+                        Notifier.show(UpdateJob.this, new JSONObject()
+                                .put("id", 9001).put("ch", "app").put("open", "update")
+                                .put("title", discreet ? "Mise à jour disponible" : "Nacre " + o.optString("versionName") + " est disponible")
+                                .put("body", discreet ? "Touche pour l'installer." : o.optString("title", "Touche pour voir les nouveautés et l'installer."))
+                                .put("actions", new JSONArray().put(new JSONObject().put("label", "Installer").put("open", "update"))));
+                    }
+                } catch (Exception ignored) {
+                } finally {
+                    jobFinished(p, false);
                 }
-            } catch (Exception ignored) {
-            } finally {
-                jobFinished(p, false);
             }
         }).start();
         return true;

@@ -2,18 +2,14 @@
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut android:shortcutId="log" android:enabled="true" android:icon="@drawable/ic_sc_log" android:shortcutShortLabel="@string/sc_log" android:shortcutLongLabel="@string/sc_log_long">
         <intent android:action="fr.kuuro.nacre.OPEN" android:targetPackage="fr.kuuro.nacre" android:targetClass="fr.kuuro.nacre.MainActivity" android:data="nacre://open/log" />
-        <categories android:name="android.shortcut.conversation" />
     </shortcut>
     <shortcut android:shortcutId="period" android:enabled="true" android:icon="@drawable/ic_sc_period" android:shortcutShortLabel="@string/sc_period" android:shortcutLongLabel="@string/sc_period_long">
         <intent android:action="fr.kuuro.nacre.OPEN" android:targetPackage="fr.kuuro.nacre" android:targetClass="fr.kuuro.nacre.MainActivity" android:data="nacre://open/period" />
-        <categories android:name="android.shortcut.conversation" />
     </shortcut>
     <shortcut android:shortcutId="sos" android:enabled="true" android:icon="@drawable/ic_sc_sos" android:shortcutShortLabel="@string/sc_sos" android:shortcutLongLabel="@string/sc_sos_long">
         <intent android:action="fr.kuuro.nacre.OPEN" android:targetPackage="fr.kuuro.nacre" android:targetClass="fr.kuuro.nacre.MainActivity" android:data="nacre://open/sos" />
-        <categories android:name="android.shortcut.conversation" />
     </shortcut>
     <shortcut android:shortcutId="timer" android:enabled="true" android:icon="@drawable/ic_sc_timer" android:shortcutShortLabel="@string/sc_timer" android:shortcutLongLabel="@string/sc_timer_long">
         <intent android:action="fr.kuuro.nacre.OPEN" android:targetPackage="fr.kuuro.nacre" android:targetClass="fr.kuuro.nacre.MainActivity" android:data="nacre://open/timer" />
-        <categories android:name="android.shortcut.conversation" />
     </shortcut>
 </shortcuts>

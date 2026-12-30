@@ -10,7 +10,7 @@ import { norms, periodScore, pillAdvice, lateReport } from '../src/core/health.t
 import { bestDates, packBag, stockNeed } from '../src/core/planner.ts';
 import { moonPhase, moonTest } from '../src/core/moon.ts';
 import { parse, parseDates } from '../src/core/parse.ts';
-import { plan } from '../src/core/notify.ts';
+import { inRule, plan, templates } from '../src/core/notify.ts';
 import { alerts } from '../src/core/alerts.ts';
 import { dejaVu, evaluate, links, pmsSignature, recap, reliability, remedyRanks } from '../src/core/insights.ts';
 import { outlook, outlooks } from '../src/core/forecast.ts';
@@ -223,8 +223,22 @@ describe('notifications', () => {
   });
   it('pilule : rappels aux heures dites, pas pendant la pause', () => {
     const st = withCycles([28, 28], {}); st.settings.discreet = 0; st.contra = { method: 'pill', pill: 'coc', on: 21, off: 7, start: iso(T0 - 19), time: '21:00' };
-    const l = plan(st, buildModel(st, T0), now).filter(x => x.group === 'pill' && x.title.includes('heure')); const days = l.map(x => Math.round((x.at - at(T0, '21:00')) / 86400000));
-    expect(days.slice(0, 3)).toEqual([0, 1, 9]);
+    const l = plan(st, buildModel(st, T0), now), p = l.filter(x => x.group === 'pill'), days = Array.from({ length: 12 }, (_, k) => k).filter(k => inRule(p[0].rule!, T0 + k));
+    expect(p).toHaveLength(1); expect(p[0].at).toBe(at(T0, '21:00')); expect(p[0].daily).toBe('21:00'); expect(days).toEqual([0, 1, 9, 10, 11]);
+    expect(l.find(x => x.group === 'pack')!.at).toBe(at(T0 + 8, '19:00'));
+    st.logs[iso(T0)] = { sel: { contra: ['pill_ok'] }, num: {} } as any; expect(plan(st, buildModel(st, T0), now).find(x => x.group === 'pill')!.at).toBe(at(T0 + 1, '21:00'));
+  });
+  it('pendant la pause, le rappel suivant tombe au premier comprimé', () => {
+    const st = withCycles([28, 28], {}); st.contra = { method: 'pill', pill: 'coc', on: 21, off: 7, start: iso(T0 - 22), time: '21:00' };
+    expect(plan(st, buildModel(st, T0), now).find(x => x.group === 'pill')!.at).toBe(at(T0 + 6, '21:00'));
+  });
+  it('numéros stables, uniques, et compatibles avec Android', () => {
+    const st = withCycles([28, 28], {}); st.contra = { method: 'pill', pill: 'coc', on: 21, off: 7, start: iso(T0 - 4), time: '21:00' }; st.meds = [{ id: 'a', name: 'X', times: ['08:00', '20:00'] }] as any;
+    const a = plan(st, buildModel(st, T0), now), b = plan(st, buildModel(st, T0), now + 60000); expect(new Set(a.map(x => x.id)).size).toBe(a.length); expect(b.map(x => x.id)).toEqual(a.map(x => x.id)); expect(Math.max(...a.map(x => x.id)) * 10 + 9).toBeLessThan(2 ** 31);
+  });
+  it('minuteur : relancé sans ouvrir l’app, avec les mêmes délais', () => {
+    const st = withCycles([28, 28], {}); st.settings.discreet = 1; st.wear = { k: 'tampon', at: now - 3600000, h: 6 };
+    const l = plan(st, buildModel(st, T0), now).filter(x => x.group === 'wear'), t = templates(st).wear; expect(l.map(x => x.at - st.wear!.at)).toEqual([4 * 3600000, 6 * 3600000]); expect(t.map(x => x.in)).toEqual([4 * 3600000, 6 * 3600000]); expect(t[0].actions![0].again).toBe('wear'); expect(t[1].title).toBe('Minuteur');
   });
 });
 

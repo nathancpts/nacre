@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Forme, type FormeId } from './forme.tsx';
 import { native } from '../native/bridge.ts';
 import { ICONS } from './icons.gen.ts';
 import { back, closeSheet } from './nav.ts';
@@ -6,6 +7,8 @@ import { back, closeSheet } from './nav.ts';
 export const vars = (o: Record<string, string | number>) => o as CSSProperties;
 export const color = (c: string) => `var(--c-${c})`;
 export const soft = (c: string) => `var(--s-${c})`;
+/** Couleur de remplissage des barres, courbes et curseurs (plus claire que celle des textes). */
+export const fill = (c: string) => `var(--f-${c})`;
 /** Couleur vive et pastel d'une famille, à poser sur un élément. */
 export const hue = (c: string) => vars({ '--c': color(c), '--s': soft(c) });
 export const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(' ');
@@ -67,7 +70,7 @@ export const Chip = ({ on, set, children, c, warn, out }: { on?: boolean; set?: 
   <button className={cx('chip', out && 'out')} aria-pressed={!!on} style={c ? vars({ '--c': color(c) }) : undefined} onClick={() => { native.haptic('tick'); set?.(); }}>{children}{warn && !on && <i className="dot" />}</button>
 );
 export const Range = ({ v, set, min = 0, max = 10, step = 1, c, label }: { v: number; set: (v: number) => void; min?: number; max?: number; step?: number; c?: string; label: string }) => (
-  <input className="range" type="range" aria-label={label} min={min} max={max} step={step} value={v} style={vars({ '--p': `${((v - min) / (max - min)) * 100}%`, ...(c ? { '--c': color(c) } : {}) })} onChange={e => { const x = +e.target.value; if (x !== v) { native.haptic('tick'); set(x); } }} />
+  <input className="range" type="range" aria-label={label} min={min} max={max} step={step} value={v} style={vars({ '--p': `${((v - min) / (max - min)) * 100}%`, ...(c ? { '--c': fill(c) } : {}) })} onChange={e => { const x = +e.target.value; if (x !== v) { native.haptic('tick'); set(x); } }} />
 );
 export const Stepper = ({ v, set, min = 0, max = 99, step = 1, f }: { v: number; set: (v: number) => void; min?: number; max?: number; step?: number; f?: (v: number) => string }) => (
   <span className="step"><button aria-label="Moins" onClick={() => { native.haptic('tick'); set(Math.max(min, +(v - step).toFixed(2))); }}><Icon n="Minus" s={15} /></button><b>{f ? f(v) : v}</b><button aria-label="Plus" onClick={() => { native.haptic('tick'); set(Math.min(max, +(v + step).toFixed(2))); }}><Icon n="Plus" s={15} /></button></span>
@@ -75,7 +78,7 @@ export const Stepper = ({ v, set, min = 0, max = 99, step = 1, f }: { v: number;
 /** Heure : affichage maison, sélecteur du téléphone. */
 export const TimeField = ({ v, set, label }: { v: string; set: (v: string) => void; label: string }) => <span className="time"><Icon n="Clock" s={18} />{v}<input type="time" aria-label={label} value={v} onClick={e => { try { (e.currentTarget as any).showPicker?.(); } catch { /* le champ s'ouvre seul */ } }} onChange={e => { if (e.target.value) set(e.target.value); }} /></span>;
 export const Btn = ({ children, on, k = '', ic, disabled }: { children: ReactNode; on?: () => void; k?: string; ic?: string; disabled?: boolean }) => <button className={cx('btn', k)} onClick={on} disabled={disabled}>{ic && <Icon n={ic} s={19} />}{children}</button>;
-export const Empty = ({ t, d, children }: { t: string; d?: string; children?: ReactNode }) => <div className="empty"><strong>{t}</strong>{d}{children && <div className="mt">{children}</div>}</div>;
+export const Empty = ({ t, d, children, f = 'perle' }: { t: string; d?: string; children?: ReactNode; f?: FormeId }) => <div className="empty"><Forme n={f} size={116} /><strong>{t}</strong>{d}{children && <div className="mt">{children}</div>}</div>;
 export const Ext = ({ url, children }: { url: string; children: ReactNode }) => <button className="link" onClick={() => native.open(url)}>{children}</button>;
 
 /** Molette façon iOS. */

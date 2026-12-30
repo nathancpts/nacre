@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 const walk = d => readdirSync(d).flatMap(f => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : /\.tsx?$/.test(f) && !f.includes('.gen') ? [p] : []; });
-const kebab = s => s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+const kebab = s => s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/([A-Z])([A-Z][a-z])/g, '$1-$2').toLowerCase();
 const names = new Set();
 for (const f of walk('src')) for (const m of readFileSync(f, 'utf8').matchAll(/(?:\bic(?:on)?[:=]\s*|\bn=|\bic=\{?|I\()(?:\{)?['"]([A-Z][A-Za-z]*)['"]|(?:\?|:|,|\(|\[)\s*'([A-Z][a-z]*(?:[A-Z][a-z]+)*)'(?=\s*(?:\}|\)|:|,))/g)) names.add(m[1] ?? m[2]);
 for (const n of [...names]) if (/[a-z]Line$/.test(n)) names.add(n.slice(0, -4));

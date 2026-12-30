@@ -19,7 +19,7 @@ export function Pearl({ m, d, children, size }: { m: Model; d: number; children?
   return <span className={cx('pearl', cls)} style={vars({ '--g': g, '--gt': guess === 'ovulation' ? 'var(--ovu-t)' : guess === 'fertile' ? 'var(--fertile-t)' : 'var(--period-t)', '--p': guess === 'period' ? Math.max(0.45, i.bleed) : maybe ? i.bleed * 0.9 : 1, ...(maybe ? { color: 'var(--ink)' } : {}), ...(size ? { width: `${size}px`, height: `${size}px` } : {}) })}><span style={{ position: 'relative' }}>{children}</span></span>;
 }
 
-const LV: Record<Alert['level'], [string, string, string]> = { urgent: ['Warning', 'var(--bad)', 'var(--elev)'], soon: ['WarningCircle', 'var(--luteal-t)', 'var(--luteal-s)'], info: ['Info', 'var(--info)', 'var(--info-s)'] };
+const LV: Record<Alert['level'], [string, string, string]> = { urgent: ['Warning', 'var(--bad)', 'var(--elev)'], soon: ['WarningCircle', 'var(--luteal)', 'var(--luteal-s)'], info: ['Info', 'var(--info)', 'var(--info-s)'] };
 export function AlertCard({ a }: { a: Alert }) {
   const [ic, c, b] = LV[a.level];
   return (
