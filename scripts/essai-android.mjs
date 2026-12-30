@@ -19,6 +19,14 @@ const [device] = await android.devices();
 device.setDefaultTimeout(30000);
 const open = async () => { const w = await device.webView({ pkg: PKG }, { timeout: 60000 }); return w.page(); };
 
+/** La fleur est-elle bien peinte ? On mesure la couleur du haut de l'écran sur la capture, pas dans la page. */
+const vivacite = n => Number(execSync(`convert sortie/${String(shots).padStart(2, '0')}-${n}.png -gravity North -crop 80%x42%+0+80 +repage -colorspace HSV -channel G -separate -format "%[fx:mean]" info:`, { encoding: 'utf8' }));
+for (const [mode, echelle] of [['avec animations', 1], ['sans animations', 0]]) await step('premier lancement ' + mode, async () => {
+  for (const k of ['window_animation_scale', 'transition_animation_scale', 'animator_duration_scale']) adb('shell', 'settings', 'put', 'global', k, String(echelle));
+  adb('shell', 'pm', 'clear', PKG); adb('shell', 'am', 'start', '-W', '-n', `${PKG}/.IconNacre`); await wait(7000);
+  const n = 'premier-' + (echelle ? 'anime' : 'fixe'); shot(n); const v = vivacite(n); if (api >= 34) has(v > 0.12, 'fleur absente, couleur ' + v.toFixed(3)); return 'couleur ' + v.toFixed(3);
+});
+adb('install', '-r', '-g', 'build/nacre-test.apk');
 await step('lancement', async () => { adb('shell', 'am', 'start', '-W', '-n', `${PKG}/.IconNacre`); await wait(5000); shot('lancement'); has(adb('shell', 'pidof', PKG).trim(), 'app arrêtée'); });
 let page;
 await step('connexion', async () => { page = await open(); return page.url() + ' ' + await page.evaluate(() => navigator.userAgent); });
