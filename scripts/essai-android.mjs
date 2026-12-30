@@ -30,8 +30,11 @@ await step('autotest', async () => {
 });
 await step('notification programmée', async () => { await wait(9000); const d = adb('shell', 'dumpsys', 'notification', '--noredact'); has(/Essai programm/.test(d), 'non reçue'); has(/Essai imm/.test(d), 'immédiate absente'); adb('shell', 'cmd', 'statusbar', 'expand-notifications'); await wait(1500); shot('notifications'); });
 await step('bouton de notification', async () => {
-  adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml'); const x = adb('shell', 'cat', '/sdcard/ui.xml');
-  const m = x.match(/text="Oui"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/i); has(m, 'bouton introuvable');
+  const lire = () => { adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml'); return adb('shell', 'cat', '/sdcard/ui.xml'); }, B = 'bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"', oui = x => x.match(new RegExp(`text="Oui"[^>]*${B}`, 'i'));
+  let x = lire(), m = oui(x);
+  // depuis Android 12, les boutons n'apparaissent qu'une fois la notification dépliée
+  for (let k = 0; !m && k < 3; k++) { const e = [...x.matchAll(new RegExp(`resource-id="android:id/expand_button[^>]*${B}`, 'g'))][k]; if (!e) break; adb('shell', 'input', 'tap', String((+e[1] + +e[3]) / 2), String((+e[2] + +e[4]) / 2)); await wait(1500); x = lire(); m = oui(x); }
+  shot('notification-depliee'); has(m, 'bouton introuvable : ' + [...x.matchAll(/ text="([^"]+)"/g)].map(y => y[1]).join(' / ').slice(0, 400));
   adb('shell', 'input', 'tap', String((+m[1] + +m[3]) / 2), String((+m[2] + +m[4]) / 2)); await wait(1500); shot('apres-bouton');
   adb('shell', 'cmd', 'statusbar', 'collapse'); await wait(500);
   const ev = await page.evaluate(() => window.NacreNative.events()); has(/essai/.test(ev), 'réponse perdue : ' + ev); return ev;
