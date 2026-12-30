@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nacre</string>
+    <string name="alias_notes">Notes</string>
+    <string name="alias_meteo">Météo</string>
+    <string name="alias_calc">Calculette</string>
+    <string name="tile_label">Noter</string>
+    <string name="sc_log">Noter</string>
+    <string name="sc_log_long">Noter ma journée</string>
+    <string name="sc_period">Règles</string>
+    <string name="sc_period_long">Mes règles ont commencé</string>
+    <string name="sc_sos">SOS douleur</string>
+    <string name="sc_sos_long">J\'ai mal, aide-moi</string>
+    <string name="sc_timer">Minuteur</string>
+    <string name="sc_timer_long">Minuteur de protection</string>
+</resources>

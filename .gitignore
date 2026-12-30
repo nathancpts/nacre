@@ -1,0 +1,7 @@
+node_modules/
+dist/
+build/
+*.log
+.DS_Store
+# La clé de signature ne quitte jamais les secrets GitHub ; seul le coffre chiffré est versionné.
+NACRE_KEY*

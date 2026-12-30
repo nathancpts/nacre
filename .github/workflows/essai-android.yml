@@ -1,0 +1,62 @@
+name: Essai sur Android virtuel
+# Installe l'app sur un téléphone virtuel et déroule un parcours complet.
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: essai-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 35]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils
+        run: |
+          node -v; java -version; ls $ANDROID_HOME/platforms $ANDROID_HOME/build-tools
+          npm ci --no-audit --no-fund
+      - name: Interface et APK de test
+        run: |
+          npm run build
+          node android/build.mjs --debug --run ${{ github.run_number }}
+      - name: Accélération matérielle
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Démarrage du téléphone virtuel
+        run: |
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
+          IMG="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          (yes || true) | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager --install emulator platform-tools "$IMG" > /tmp/sdk.log 2>&1 || (tail -30 /tmp/sdk.log; exit 1)
+          echo no | avdmanager create avd -n nacre -k "$IMG" -d pixel_6 --force
+          nohup emulator -avd nacre -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none > /tmp/emu.log 2>&1 &
+          timeout 120 adb wait-for-device
+          timeout 420 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 3; done'
+          for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 0; done
+          adb shell input keyevent 82
+      - name: Parcours
+        run: |
+          export PATH=$ANDROID_HOME/platform-tools:$PATH
+          npm i --no-save playwright-core@1 --no-audit --no-fund > /dev/null
+          node scripts/essai-android.mjs --api ${{ matrix.api }}
+      - name: Captures
+        if: always()
+        run: |
+          mkdir -p sortie && adb logcat -d > sortie/logcat.txt 2>/dev/null || true
+          grep -E "AndroidRuntime|NacreJS|Nacre  |fr.kuuro" sortie/logcat.txt | tail -400 > sortie/app.txt || true
+          rm -f sortie/logcat.txt; cp /tmp/emu.log sortie/ 2>/dev/null || true; ls -la sortie
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: essai-api${{ matrix.api }}
+          path: sortie
+          retention-days: 7
