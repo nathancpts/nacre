@@ -3,6 +3,8 @@ export default async function ({ page: p0, step, shot, has, wait, adb, open, PKG
   let page = p0; const errs = [];
   const watch = () => page.on('pageerror', e => errs.push(e.message));
   const fini = async f => { await wait(700); has(!(await page.locator('text=Cet écran n’a pas pu s’afficher').count()), f + ' en erreur'); };
+  await page.goto('https://appassets.androidplatform.net/index.html'); await wait(1500);
+  if (await page.evaluate(() => window.__vieux === true)) return step('moteur web trop ancien : le téléphone est guidé vers la mise à jour', async () => { shot('moteur-ancien'); has(await page.locator('text=Une mise à jour est nécessaire').count(), 'message absent'); });
   await step('questionnaire', async () => {
     await page.evaluate(() => window.NacreNative.wipe()); await page.goto('https://appassets.androidplatform.net/index.html'); watch(); await wait(1500); shot('bienvenue');
     await page.locator('button', { hasText: 'Commencer' }).click(); await page.locator('input').first().fill('Inès'); shot('clavier');

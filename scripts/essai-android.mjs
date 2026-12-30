@@ -5,18 +5,19 @@ import { _android as android } from 'playwright-core';
 
 const PKG = 'fr.kuuro.nacre', api = Number(process.argv[process.argv.indexOf('--api') + 1]);
 mkdirSync('sortie', { recursive: true });
-const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64e6 });
+const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64e6, timeout: 90000 });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let shots = 0, failed = 0;
-const shot = n => { const f = `sortie/${String(++shots).padStart(2, '0')}-${n}.png`; writeFileSync(f, execSync('adb exec-out screencap -p', { maxBuffer: 64e6 })); };
-const step = async (n, f) => { try { const r = await f(); console.log('OK  ' + n + (r ? '  ' + r : '')); } catch (e) { failed++; console.log('KO  ' + n + '  ' + (e.message || e)); try { shot('echec'); } catch {} } };
+const shot = n => { const f = `sortie/${String(++shots).padStart(2, '0')}-${n}.png`; writeFileSync(f, execSync('adb exec-out screencap -p', { maxBuffer: 64e6, timeout: 60000 })); };
+const limite = (p, s) => Promise.race([p, new Promise((_, non) => setTimeout(() => non(new Error(`plus de ${s} secondes`)), s * 1000))]);
+const step = async (n, f) => { const t0 = Date.now(); console.log('..  ' + n); try { const r = await limite(f(), 300); console.log(`OK  ${n}  (${Math.round((Date.now() - t0) / 1000)} s)${r ? '  ' + r : ''}`); } catch (e) { failed++; console.log('KO  ' + n + '  ' + (e.message || e)); try { shot('echec'); } catch {} } };
 const has = (cond, msg) => { if (!cond) throw new Error(msg); };
 
 adb('install', '-r', '-g', 'build/nacre-test.apk');
 adb('logcat', '-c');
 const [device] = await android.devices();
 device.setDefaultTimeout(30000);
-const open = async () => { const w = await device.webView({ pkg: PKG }); return w.page(); };
+const open = async () => { const w = await device.webView({ pkg: PKG }, { timeout: 60000 }); return w.page(); };
 
 await step('lancement', async () => { adb('shell', 'am', 'start', '-W', '-n', `${PKG}/.IconNacre`); await wait(5000); shot('lancement'); has(adb('shell', 'pidof', PKG).trim(), 'app arrêtée'); });
 let page;
