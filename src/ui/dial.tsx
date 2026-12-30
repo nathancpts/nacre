@@ -1,4 +1,4 @@
-// Le cycle : une sculpture pour le moment, un ruban pour les jours. On fait glisser le doigt sur le ruban pour voyager dans le cycle.
+// Le cycle : une fleur dont le pétale du moment se tourne vers le texte, un ruban pour les jours. On fait glisser le doigt sur le ruban pour voyager dans le cycle.
 import { useId, useRef, useState } from 'react';
 import { cap, long, parts, MONTHS, plural, short } from '../core/date.ts';
 import { fertLabel, PHASES, status, type Model } from '../core/model.ts';
@@ -20,7 +20,7 @@ export const spanOf = (m: Model) => {
 };
 
 const mix = (a: string, b: string, t: number) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
-const DAY = { period: '#f07ea3', soon: '#f9bfd1', quiet: '#e6e0ef', fertile: '#a6dcc6', ovu: '#a28cf2', luteal: '#f5dfcd' };
+const DAY = { period: '#f07ea3', soon: '#f9bfd1', quiet: '#ffdccf', fertile: '#a6dcc6', ovu: '#a28cf2', luteal: '#ffe1b6' };
 
 function Ribbon({ m, d, set, end }: { m: Model; d: number; set: (d: number) => void; end: () => void }) {
   const id = useId(), ref = useRef<SVGSVGElement>(null), { s0, n, hor } = spanOf(m), W = 360, P = 20, step = (W - 2 * P) / n, X = (k: number) => P + (k + 0.5) * step, x0 = X(Math.max(0, Math.min(n - 1, d - s0)));
@@ -50,6 +50,18 @@ function Ribbon({ m, d, set, end }: { m: Model; d: number; set: (d: number) => v
   );
 }
 
+/** Où en est la fleur : 0 aux règles, 90 en phase folliculaire, 180 à l'ovulation, 270 en phase lutéale, 360 aux règles suivantes. */
+export function tour(m: Model, d: number): number {
+  const { hor, s0, n } = spanOf(m), k = d - s0 + 0.5;
+  if (!m.cur || m.mode !== 'cycle') return m.cur || hor ? (k / n) * 360 : 0;
+  const N = Math.max(18, m.next ? m.next.mode - s0 : 28), P = Math.min(m.avgPeriod, N / 3); let O = N - 13.5;
+  for (let x = 0; x < N; x++) if (m.info(s0 + x).ovu) { O = x + 0.5; break; }
+  O = Math.min(N - 4, Math.max(P + 3, O));
+  const X = [P / 2, (P + O) / 2, O, (O + N) / 2, N + P / 2]; if (k >= N) return 330;
+  let i = 0; while (i < 3 && k > X[i + 1]) i++;
+  return 90 * (i + (k - X[i]) / (X[i + 1] - X[i]));
+}
+
 /** « à 2 jours près » : la marge, dite simplement. */
 const margin = (m: Model) => { const w = m.next ? Math.max(m.next.hi - m.next.mode, m.next.mode - m.next.lo) : 0; return w ? `, à ${plural(w, 'jour')} près` : ''; };
 
@@ -63,7 +75,7 @@ export function Dial({ m, onPick, fix }: { m: Model; onPick?: (d: number) => voi
   return (
     <section className="cycle">
       <button className="scene" style={{ background: lueur(S.t) }} onClick={() => onPick?.(d)} aria-label={`${kicker}. ${big}. ${small}`}>
-        <Forme key={S.f} n={S.f} className="obj" /><span className="txt"><span>{kicker}</span><strong>{big}</strong><em>{small}</em></span>
+        <span className="obj" key={S.f} style={S.f === 'fleur' ? { transform: `rotate(${(-92 - tour(m, d)).toFixed(1)}deg)` } : undefined}><Forme n={S.f} /></span><span className="txt"><span>{kicker}</span><strong>{big}</strong><em>{small}</em></span>
       </button>
       {!fix && m.cur && <Ribbon m={m} d={d} set={pick} end={end} />}
     </section>

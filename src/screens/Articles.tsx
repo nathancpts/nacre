@@ -41,13 +41,13 @@ export function interests(st: State): Set<string> {
 }
 export const forYou = (l: Article[], st: State) => { const t = interests(st); return l.map((a, i) => ({ a, s: a.tags.filter(x => t.has(x)).length * 3 + (st.read.includes(a.id) ? -2 : 0) + (a.kind === 'Nouveauté' ? 1 : 0) - i * 0.05 })).sort((x, y) => y.s - x.s).map(x => x.a); };
 
-/** Chaque thème a sa sculpture et sa lumière. */
-const CAST: [string, FormeId, Teinte][] = [['grossesse', 'coeur2', 'corail'], ['fertilité', 'fleur', 'menthe'], ['endométriose', 'fleur', 'rose'], ['humeur', 'galets', 'lilas'], ['spm', 'galets', 'lilas'], ['sport', 'ruban', 'menthe'], ['énergie', 'ruban', 'menthe'], ['dépistage', 'p-lilas', 'lilas'], ['hpv', 'p-lilas', 'lilas'], ['infection', 'p-rose', 'ciel'], ['covid', 'bouton', 'ciel'], ['pilule', 'capsule', 'lilas'], ['médicaments', 'capsule', 'rose'], ['contraception', 'perle', 'lilas'], ['sopk', 'nautile', 'abricot'], ['hormones', 'nautile', 'abricot'], ['protections', 'goutte', 'rose'], ['règles', 'goutte', 'rose']];
+/** Chaque thème a son dessin et sa couleur. */
+const CAST: [string, FormeId, Teinte][] = [['grossesse', 'tri2', 'corail'], ['fertilité', 'fleur', 'lilas'], ['endométriose', 'spirale', 'rose'], ['humeur', 'eventail', 'lilas'], ['spm', 'eventail', 'abricot'], ['sport', 'fleur', 'menthe'], ['énergie', 'fleur', 'abricot'], ['dépistage', 'eventail', 'ciel'], ['hpv', 'eventail', 'ciel'], ['infection', 'pilule', 'ciel'], ['covid', 'spirale', 'ciel'], ['pilule', 'pilule', 'lilas'], ['médicaments', 'pilule', 'rose'], ['contraception', 'spirale', 'lilas'], ['sopk', 'spirale', 'abricot'], ['hormones', 'fleur', 'corail'], ['protections', 'petale', 'rose'], ['règles', 'petale', 'rose']];
 const cast = (a: Article) => CAST.find(([t]) => a.tags.includes(t)) ?? CAST[CAST.length - 1];
-/** Couverture : la sculpture du thème dans une lumière douce. */
+/** Couverture : le dessin du thème, tourné différemment pour chaque article. */
 function Cover({ a, children, size = 176 }: { a: Article; children?: React.ReactNode; size?: number }) {
-  const [, n, t] = cast(a);
-  return <div className="cov" style={{ background: lueur(t, 135) }}><Forme n={n} size={size} style={{ position: 'absolute', right: -size * 0.1, bottom: -size * 0.1 }} /><div style={{ position: 'relative' }}>{children}</div></div>;
+  const [, n, t] = cast(a), k = [...a.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 997, 7), r = n === 'fleur' || n === 'spirale' ? k % 360 : 0;
+  return <div className="cov" style={{ background: lueur(t, 135) }}><Forme n={n} size={size} style={{ position: 'absolute', right: -size * 0.14, bottom: -size * 0.16, transform: `rotate(${r}deg)` }} /><div style={{ position: 'relative' }}>{children}</div></div>;
 }
 const when = (d: string) => { const p = parts(num(d)); return `${p.d} ${MONTHS[p.m]} ${p.y}`; };
 export const Verified = ({ a }: { a: Article }) => <span className={cx('tag', a.confidence === 'à confirmer' ? 'warn' : 'good')}><Icon n="SealCheck" s={13} />{a.confidence === 'à confirmer' ? 'À confirmer' : `${a.checks.length} sources`}</span>;

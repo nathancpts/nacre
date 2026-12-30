@@ -15,7 +15,7 @@ import { native } from '../native/bridge.ts';
 import { Icon, Widget, cx } from '../ui/kit.tsx';
 import { Area, Bars } from '../ui/charts.tsx';
 import { go, openSheet } from '../ui/nav.ts';
-import { MOOD, Orb } from '../ui/forme.tsx';
+import { Bouquet, MOOD } from '../ui/forme.tsx';
 
 export const MODULES: Record<ModuleId, { l: string; ic: string; c: string; d: string }> = {
   weather: { l: 'Météo du cycle', ic: 'CloudSun', c: 'mood', d: 'Tes prochains jours, d’après tes cycles' },
@@ -86,7 +86,7 @@ export function Module({ id, st, m, wide }: { id: ModuleId; st: State; m: Model;
       const x = lastOf(st, m, l => !!l.sel.mood?.some(y => y !== 'none'));
       if (!x) return none('Note une émotion : trois jours suffisent pour voir un début de tendance.', () => openSheet('log', { cat: 'mood' }));
       const k = x.l.sel.mood[0];
-      return <Widget {...base} v={label('mood', k)} on={() => go('metric', { k: 'mood' })}><p style={{ maxWidth: wide ? undefined : 84 }}>{x.l.sel.mood.length > 1 ? `Et aussi ${x.l.sel.mood.slice(1, 3).map(y => label('mood', y).toLowerCase()).join(', ')}` : when(x.d)}</p><Orb t={MOOD[k] ?? 'brume'} size={112} style={{ position: 'absolute', right: -16, bottom: -20 }} /></Widget>;
+      return <Widget {...base} v={label('mood', k)} on={() => go('metric', { k: 'mood' })}><p style={{ maxWidth: wide ? undefined : 84 }}>{x.l.sel.mood.length > 1 ? `Et aussi ${x.l.sel.mood.slice(1, 3).map(y => label('mood', y).toLowerCase()).join(', ')}` : when(x.d)}</p><Bouquet t={x.l.sel.mood.slice(0, 4).map(y => MOOD[y] ?? 'brume')} size={112} r={-46} style={{ position: 'absolute', right: -26, bottom: -30 }} /></Widget>;
     }
     case 'pain': {
       const x = lastOf(st, m, l => l.num.pain !== undefined);

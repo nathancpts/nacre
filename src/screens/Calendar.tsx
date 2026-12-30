@@ -8,7 +8,7 @@ import { go, openSheet } from '../ui/nav.ts';
 import { DayPanel } from './Log.tsx';
 import { filled } from '../core/signs.ts';
 import { label } from '../data/catalog.ts';
-import { lueur, MOOD, moodOf, Orb } from '../ui/forme.tsx';
+import { Bouquet, lueur, MOOD, moodOf, Orb } from '../ui/forme.tsx';
 
 export function Calendar() {
   const st = useStore(), m = useModel(), T = m.today, p0 = parts(T);
@@ -45,9 +45,9 @@ function MoodMonth({ a, n, name }: { a: number; n: number; name: string }) {
   const st = useStore(), c = new Map<string, number>(); let days = 0;
   for (let d = a; d < a + n; d++) { const x = moodOf(st.logs[iso(d)]); if (x) { days++; c.set(x, (c.get(x) ?? 0) + 1); } }
   const top = [...c].sort((x, y) => y[1] - x[1]);
-  if (days < 3) return <button className="alert mt" onClick={() => openSheet('log', { cat: 'mood' })}><Orb t="rose" size={46} /><div><strong>Une perle par jour</strong><p>Note ton émotion du jour et ton mois se remplit de couleurs.</p></div></button>;
+  if (days < 3) return <button className="alert mt" onClick={() => openSheet('log', { cat: 'mood' })}><Orb t="rose" size={46} /><div><strong>Une couleur par jour</strong><p>Note ton émotion du jour et ton mois se remplit de couleurs.</p></div></button>;
   const [k, v] = top[0];
-  return <div className="moodm" style={{ background: lueur(MOOD[k], 120) }}><small>En {name}, tu t’es surtout sentie</small><strong>{label('mood', k)}</strong><p>{plural(v, 'jour')} sur {days} notés{top[1] ? `, puis ${label('mood', top[1][0]).toLowerCase()}` : ''}</p><Orb t={MOOD[k]} size={168} /></div>;
+  return <div className="moodm" style={{ background: lueur(MOOD[k], 120) }}><small>En {name}, tu t’es surtout sentie</small><strong>{label('mood', k)}</strong><p>{plural(v, 'jour')} sur {days} notés{top[1] ? `, puis ${label('mood', top[1][0]).toLowerCase()}` : ''}</p><Bouquet t={top.slice(0, 4).map(x => MOOD[x[0]] ?? 'brume')} size={184} r={-46} /></div>;
 }
 
 function Year({ m, y0, pick }: { m: ReturnType<typeof useModel>; y0: number; pick: (y: number, m: number) => void }) {

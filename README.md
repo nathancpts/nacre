@@ -50,7 +50,7 @@ node android/build.mjs --debug     # APK de test (SDK Android, ou paquets Debian
 | `src/data` | catalogue de suivi, médicaments, contraceptions, infections, semaines de grossesse |
 | `src/screens`, `src/ui` | écrans et composants |
 | `android` | coque Android : chiffrement, notifications, mises à jour, partage |
-| `design` | sculptures 3D (script Blender) |
+| `design` | logo et images de l’app (pétales, script Python) |
 | `content` | articles |
 
 La branche `dev` lance un essai complet sur des téléphones virtuels (Android 11 et 15), avec captures d'écran.
