@@ -47,6 +47,7 @@ jobs:
           timeout 180 adb wait-for-device || (echo "--- journal du téléphone virtuel"; tail -60 /tmp/emu.log; emulator -list-avds; exit 1)
           timeout 420 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 3; done'
           for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 0; done
+          adb shell settings put global hide_error_dialogs 1  # le lanceur de l'émulateur est lent, l'app n'y est pour rien
           adb shell input keyevent 82
           # le moteur web dessine avec le processeur : le rendu logiciel de l'émulateur s'arrête net sur les écrans riches
           adb shell "echo '_ --disable-gpu-rasterization --disable-gpu-memory-buffer-video-frames' > /data/local/tmp/webview-command-line" || true

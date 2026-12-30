@@ -12,7 +12,8 @@ const [W, H] = adb('shell', 'wm', 'size').trim().split('\n').pop().match(/\d+/g)
 async function touche(re, { essais = 14, defile = false, tape = true } = {}) {
   let vu = [];
   for (let k = 0; k < essais; k++) {
-    vu = textes(lire()); const c = vu.filter(x => re.test(x.t) && x.b[1] < H - 40).pop();
+    vu = textes(lire()); if (vu.some(x => /isn't responding/.test(x.t))) { const w = vu.find(x => x.t === 'Wait'); if (w) adb('shell', 'input', 'tap', String((w.b[0] + w.b[2]) >> 1), String((w.b[1] + w.b[3]) >> 1)); await wait(1500); continue; }
+    const c = vu.filter(x => re.test(x.t) && x.b[1] < H - 40).pop();
     if (c) { if (tape) { adb('shell', 'input', 'tap', String((c.b[0] + c.b[2]) >> 1), String((c.b[1] + Math.min(c.b[3], H - 20)) >> 1)); await wait(1500); } return c.t; }
     if (defile) adb('shell', 'input', 'swipe', String(W >> 1), String(Math.round(H * 0.7)), String(W >> 1), String(Math.round(H * 0.35)), '300');
     await wait(defile ? 1200 : 2500);
