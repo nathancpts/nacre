@@ -40,7 +40,7 @@ export function renewal(c: Contra): { d: number; what: string } | null {
   if (!c.placed) return null;
   const p = num(c.placed);
   if (c.method === 'shot') return { d: p + 84, what: 'Prochaine injection' };
-  if (c.method === 'implant') return { d: p + Math.round((c.years ?? 3) * 365.25), what: "Changer l'implant" };
+  if (c.method === 'implant') return { d: p + Math.round((c.years ?? 3) * 365.25), what: 'Changer l’implant' };
   if (c.method === 'iudh') return { d: p + Math.round((c.years ?? 5) * 365.25), what: 'Changer le stérilet hormonal' };
   if (c.method === 'iudc') return { d: p + Math.round((c.years ?? 5) * 365.25), what: 'Changer le stérilet au cuivre' };
   return null;

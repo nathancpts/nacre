@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { cap, DAYS_1, daysIn, fromYMD, iso, MONTHS, MONTHS_S, num, parts, plural, short } from '../core/date.ts';
+import { between, cap, DAYS_1, daysIn, fromYMD, iso, MONTHS, MONTHS_S, num, parts, plural, short } from '../core/date.ts';
 import { periodToggle, useModel, useStore } from '../store.ts';
 import { native } from '../native/bridge.ts';
 import { Pearl } from '../ui/bits.tsx';
@@ -30,7 +30,7 @@ export function Calendar() {
         </div>
         {edit ? <div className="mt"><p className="small muted center" style={{ marginBottom: 10 }}>Touche chaque jour de règles pour l’ajouter ou l’enlever.</p><Btn k="period" on={() => setEdit(false)}>Terminé</Btn></div>
           : <><div className="mt">{!preg && <Btn k="card-b" ic="Drop" on={() => setEdit(true)}>Modifier mes règles</Btn>}</div><H2>{sel === T ? 'Aujourd’hui' : short(sel)}</H2><DayPanel d={sel} /></>}
-        {m.starts.length > 0 && !edit && <><H2>Prochaines règles</H2><div className="list">{m.starts.slice(0, 6).map((s, i) => <button key={s} className="row tap" onClick={() => { const q = parts(s); setYM([q.y, q.m]); setSel(s); }}><span className="t">{cap(['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'][parts(s).w])} {short(s)}<small>{i === 0 && m.next ? `Entre le ${short(m.next.lo)} et le ${short(m.next.hi)}` : m.fertility ? `Ovulation vers le ${short(s - Math.round(m.luteal))}` : ''}</small></span><span className="v">{plural(s - T, 'jour')}</span></button>)}</div></>}
+        {m.starts.length > 0 && !edit && <><H2>Prochaines règles</H2><div className="list">{m.starts.slice(0, 6).map((s, i) => <button key={s} className="row tap" onClick={() => { const q = parts(s); setYM([q.y, q.m]); setSel(s); }}><span className="t">{cap(['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'][parts(s).w])} {short(s)}<small>{i === 0 && m.next ? cap(between(m.next.lo, m.next.hi)) : m.fertility ? `Ovulation vers le ${short(s - Math.round(m.luteal))}` : ''}</small></span><span className="v">{plural(s - T, 'jour')}</span></button>)}</div></>}
       </> : <Year m={m} y0={T} pick={(yy, mm) => { setYM([yy, mm]); setView('m'); }} />}
       <H2 act="Ouvrir" on={() => go('moment')}>Et si on choisissait la date ?</H2><p className="lead" style={{ marginBottom: 0 }}>Le bon moment cherche pour toi les jours sans règles, ou ceux où tu te sens le mieux.</p>
     </Page>

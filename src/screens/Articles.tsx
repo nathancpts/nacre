@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { cap, MONTHS, num, parts, strip } from '../core/date.ts';
+import { cap, MONTHS, num, parts, strip, typo } from '../core/date.ts';
 import type { State } from '../core/types.ts';
 import { condition } from '../data/conditions.ts';
 import { med, pubmedTerm } from '../data/meds.ts';
@@ -13,10 +13,11 @@ import { back, go, toast } from '../ui/nav.ts';
 export interface Article { id: string; kind: string; title: string; deck: string; date: string; tags: string[]; cover: { v: string; l: string }; key: string[]; body: { h: string; p: string }[]; charts: any[]; limits: string; you: string; source: { l: string; url: string }; checks: { l: string; url: string; k: string; c: string }[]; confidence: string; read: number; checked: string }
 
 const valid = (a: any): a is Article => a && typeof a.id === 'string' && typeof a.title === 'string' && Array.isArray(a.key) && Array.isArray(a.body) && Array.isArray(a.checks) && a.checks.length >= 3 && /^https:\/\//.test(a.source?.url ?? '') && a.checks.every((c: any) => /^https:\/\//.test(c.url)) && a.cover?.v;
+const tidy = (l: any[]): Article[] => l.filter(valid).map(a => JSON.parse(typo(JSON.stringify(a))));
 const load = (): { list: Article[]; updated: string } => {
   const base = bundled as any;
-  try { const c = JSON.parse(native.load('articles') || 'null'); if (c?.updated > base.updated && Array.isArray(c.articles)) return { list: c.articles.filter(valid), updated: c.updated }; } catch { /* copie locale illisible : on garde la version embarquée */ }
-  return { list: base.articles.filter(valid), updated: base.updated };
+  try { const c = JSON.parse(native.load('articles') || 'null'); if (c?.updated > base.updated && Array.isArray(c.articles)) return { list: tidy(c.articles), updated: c.updated }; } catch { /* copie locale illisible : on garde la version embarquée */ }
+  return { list: tidy(base.articles), updated: base.updated };
 };
 let cache = load(), subs: (() => void)[] = [], fetched = 0;
 /** Récupère les nouveaux articles publiés sur GitHub (content/articles.json). */
@@ -25,7 +26,7 @@ export async function refreshArticles(force = false) {
   fetched = Date.now();
   const r = await get(`https://raw.githubusercontent.com/${native.info().repo}/main/content/articles.json`);
   if (r.status !== 200) return false;
-  try { const j = JSON.parse(r.body), l = (j.articles as any[]).filter(valid); if (l.length && j.updated >= cache.updated) { cache = { list: l, updated: j.updated }; native.save('articles', JSON.stringify({ updated: j.updated, articles: l })); subs.forEach(f => f()); return true; } } catch { /* fichier incomplet */ }
+  try { const j = JSON.parse(r.body), l = tidy(j.articles); if (l.length && j.updated >= cache.updated) { cache = { list: l, updated: j.updated }; native.save('articles', JSON.stringify({ updated: j.updated, articles: l })); subs.forEach(f => f()); return true; } } catch { /* fichier incomplet */ }
   return false;
 }
 export function useArticles() { const [, r] = useState(0); useEffect(() => { const f = () => r(x => x + 1); subs.push(f); return () => { subs = subs.filter(x => x !== f); }; }, []); return cache; }

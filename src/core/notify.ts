@@ -1,5 +1,6 @@
 // Programme des notifications : recalculé à chaque changement, puis confié au téléphone.
 import { add2, at, iso, num, parts, plural, rel, short } from './notify-util.ts';
+import { between, cap, stop } from './date.ts';
 import { hormonal, renewal, scheme } from './contraception.ts';
 import { outlooks, SKY } from './forecast.ts';
 import type { Model } from './model.ts';
@@ -33,7 +34,7 @@ export function plan(st: State, m: Model, now: number): Note[] {
       if (n.pms) push(s - 6, '10:20', 'pms', 'Tes jours sensibles approchent', 'Allège ton agenda si tu peux. Ta météo du cycle est à jour.', { open: 'weather' });
       if (m.fertility && i < 3) {
         const o = i === 0 && m.ovu ? m.ovu.d : s - Math.round(m.luteal);
-        if (n.fertile) push(o - 5, '09:30', 'fertile', st.profile.goal === 'conceive' ? 'Ta fenêtre fertile s’ouvre' : 'Jours fertiles à partir d’aujourd’hui', `Ovulation estimée le ${short(o)}.`, { open: 'calendar' });
+        if (n.fertile) push(o - 5, '09:30', 'fertile', st.profile.goal === 'conceive' ? 'Ta fenêtre fertile s’ouvre' : 'Jours fertiles à partir d’aujourd’hui', stop(`Ovulation estimée le ${short(o)}`), { open: 'calendar' });
         if (n.ovulation) push(o, '09:30', 'fertile', 'Ovulation estimée aujourd’hui', st.profile.goal === 'conceive' ? 'Les deux jours d’avant et aujourd’hui sont les plus favorables.' : 'Note tes glaires ou un test pour affiner les prévisions.', { open: 'log' });
       }
     });
@@ -99,7 +100,7 @@ export function plan(st: State, m: Model, now: number): Note[] {
   if (m.mode === 'pregnant' && st.pregnancy) {
     const info = pregInfo(st.pregnancy, T, st.settings.term), start = info.start;
     if (n.pregWeek) for (let w = info.sa + 1; w <= Math.min(41, info.sa + 8); w++) push(start + w * 7, '09:00', 'preg', `${w} SA aujourd’hui`, `Bébé fait la taille d’${week(w).like.replace(/^une? /, x => (x === 'une ' ? 'une ' : 'un '))}. ${week(w).baby}`, { open: 'home' });
-    if (n.checkups) for (const v of VISITS) { const { a } = visitDates(v, start); if (!st.checks.visits?.includes(v.id)) push(a - 14, '10:15', 'preg', `À prévoir : ${v.l.toLowerCase()}`, `Entre le ${short(a)} et le ${short(visitDates(v, start).b)}.`, { open: 'visits' }); }
+    if (n.checkups) for (const v of VISITS) { const { a } = visitDates(v, start); if (!st.checks.visits?.includes(v.id)) push(a - 14, '10:15', 'preg', `À prévoir : ${v.l.toLowerCase()}`, stop(cap(between(a, visitDates(v, start).b))), { open: 'visits' }); }
   }
   // Dépistages
   if (n.checkups && m.mode !== 'pregnant' && m.cur && !hormonal(c)) push((m.starts[0] ?? T) + 8, '18:20', 'check', 'Le bon moment pour vérifier tes seins', 'Juste après les règles, ils sont plus souples. Deux minutes devant le miroir.', { ch: 'doux', open: 'home' });

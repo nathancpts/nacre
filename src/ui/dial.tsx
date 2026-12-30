@@ -5,12 +5,13 @@ import { fertLabel, PHASES, status, type Model } from '../core/model.ts';
 import { native } from '../native/bridge.ts';
 import { cx } from './kit.tsx';
 
+/** Dégradés des perles, posés une seule fois à la racine : un dégradé placé dans un écran masqué disparaît partout. */
 export const PearlDefs = () => (
-  <defs>{([['n', '--pearl1', '--pearl2', '--pearl3'], ['r', 0, 0, 0], ['f', 0, 0, 0], ['o', 0, 0, 0], ['l', 0, 0, 0]] as const).map(([k, a, b, c]) => {
+  <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs>{([['n', '--pearl1', '--pearl2', '--pearl3'], ['r', 0, 0, 0], ['f', 0, 0, 0], ['o', 0, 0, 0], ['l', 0, 0, 0]] as const).map(([k, a, b, c]) => {
     const S: Record<string, [string, string, string]> = { r: ['#ff9db4', '#ee3e6c', '#c71c4f'], f: ['#a5efe9', '#2ab7b0', '#0b817c'], o: ['#c6b7ff', '#7c5ce6', '#5a3bc4'], l: ['#ffe3b0', '#f2ad42', '#d07c06'] };
     const [x, y, z] = S[k] ?? [`var(${a})`, `var(${b})`, `var(${c})`];
     return <radialGradient key={k} id={'pg-' + k} cx=".34" cy=".28" r=".84"><stop offset="0" stopColor={x} /><stop offset=".48" stopColor={y} /><stop offset="1" stopColor={z} /></radialGradient>;
-  })}</defs>
+  })}</defs></svg>
 );
 
 export function Dial({ m, onPick }: { m: Model; onPick?: (d: number) => void }) {
@@ -34,7 +35,6 @@ export function Dial({ m, onPick }: { m: Model; onPick?: (d: number) => void }) 
   return (
     <div className="dial">
       <svg ref={ref} viewBox="0 0 380 380" role="img" aria-label={`${st.kicker} ${st.big}. ${st.sub}`} onPointerDown={e => { pick(e); if (drag.current) e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={e => { if (drag.current) pick(e); }} onPointerUp={e => { const d = sel; end(); if (d !== null && onPick && e.detail === 2) onPick(d); }} onPointerCancel={end}>
-        <PearlDefs />
         {Array.from({ length: N }, (_, k) => {
           const d = s0 + k, q = m.info(d), a = ang(k), x = 190 + R * Math.cos(a), y = 190 + R * Math.sin(a), now = d === T, on = d === sel, fut = d > T;
           const kind = !m.cur ? (k < 5 ? 'r' : k === 14 ? 'o' : k > 9 && k < 14 ? 'f' : 'n') : hor ? (q.real || (k >= m.pack!.on && q.pred) ? 'r' : 'n') : q.real ? 'r' : q.pred ? 'rp' : q.ovu && m.fertility ? 'o' : q.fertile && m.fertility ? 'f' : 'n';

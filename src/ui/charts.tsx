@@ -5,6 +5,12 @@ import { nf } from '../core/date.ts';
 import { Icon, color } from './kit.tsx';
 
 const W = 330;
+/** Graduations rondes entre deux bornes. */
+export function nice(lo: number, hi: number, n = 3): number[] {
+  const raw = (hi - lo) / n, p = 10 ** Math.floor(Math.log10(raw)), s = [1, 2, 2.5, 5, 10].map(x => x * p).find(x => x >= raw - 1e-9)!, r: number[] = [];
+  for (let v = Math.ceil(lo / s - 1e-9) * s; v <= hi + 1e-9; v += s) r.push(+v.toFixed(6));
+  return r;
+}
 function Tip({ x, y, w = W, h, a, b }: { x: number; y: number; w?: number; h: number; a: string; b?: string }) {
   const px = Math.min(86, Math.max(14, (x / w) * 100));
   return <div className="tip" style={{ left: `${px}%`, top: `${(y / h) * 100}%`, marginTop: -8 }}><b>{a}</b>{b}</div>;
@@ -21,7 +27,7 @@ export function Cols({ data, h = 170, band, avg, unit = '', c = 'var(--period)',
   const [i, set] = useState<number | null>(null);
   const top = max ?? Math.max(...data.map(d => d.v), band ? band[1] : 0, avg ?? 0) * 1.08, b = h - 22, y = (v: number) => b - ((v - min) / (top - min || 1)) * (b - 12);
   const slot = (W - 30) / data.length, bw = Math.min(22, slot - 6);
-  const ticks = [min, min + (top - min) / 2, top].map(v => Math.round(v));
+  const ticks = nice(min, top);
   return (
     <div style={{ position: 'relative' }}>
       <svg viewBox={`0 0 ${W} ${h}`} width="100%" role="img" aria-label="Graphique en colonnes" style={{ display: 'block' }}>
@@ -49,13 +55,13 @@ export function Line({ pts, h = 180, c = 'var(--period)', cover, mark, zones = [
   const near = (e: React.PointerEvent) => { const r = ref.current!.getBoundingClientRect(), px = ((e.clientX - r.left) / r.width) * W; let k = 0; pts.forEach((p, j) => { if (Math.abs(X(p.x) - px) < Math.abs(X(pts[k].x) - px)) k = j; }); if (k !== i) { native.haptic('tick'); set(k); } };
   const segs: string[] = []; let cur = '';
   pts.forEach((p, k) => { const gap = k > 0 && p.x - pts[k - 1].x > Math.max(4, (z - a) / 8); cur += `${k === 0 || gap ? 'M' : 'L'}${X(p.x).toFixed(1)},${Y(p.v).toFixed(1)}`; }); segs.push(cur);
-  const ticks = [mn + (mx - mn) * 0.08, (mn + mx) / 2, mx - (mx - mn) * 0.08];
+  const ticks = nice(mn, mx);
   return (
     <div style={{ position: 'relative' }}>
       <svg ref={ref} viewBox={`0 0 ${W} ${h}`} width="100%" role="img" aria-label="Courbe" style={{ display: 'block', touchAction: 'pan-y' }} onPointerDown={near} onPointerMove={e => { if (e.buttons || e.pointerType === 'mouse') near(e); }} onPointerLeave={() => set(null)}>
         {zones.map((q, k) => <rect key={k} x={X(Math.max(a, q.a - 0.5))} width={Math.max(0, X(Math.min(z, q.b + 0.5)) - X(Math.max(a, q.a - 0.5)))} y={6} height={b - 6} fill={q.c} opacity={0.13} rx={5} />)}
         {ticks.map((t, k) => <g key={k}><line x1={0} x2={R} y1={Y(t)} y2={Y(t)} stroke="var(--sep)" /><text x={R + 6} y={Y(t) + 4} fontSize={11} fill="var(--ink2)">{fmt(t)}</text></g>)}
-        {cover && <><line x1={0} x2={R} y1={Y(cover.v)} y2={Y(cover.v)} stroke="var(--ink2)" strokeWidth={1.5} strokeDasharray="6 4" /><text x={4} y={Y(cover.v) - 6} fontSize={11} fontWeight={600} fill="var(--ink2)">{cover.l}</text></>}
+        {cover && <><line x1={0} x2={R} y1={Y(cover.v)} y2={Y(cover.v)} stroke="var(--ink2)" strokeWidth={1.5} strokeDasharray="6 4" /><text x={R - 2} y={Y(cover.v) + 14} fontSize={11} fontWeight={600} textAnchor="end" fill="var(--ink2)">{cover.l}</text></>}
         {mark && <><line x1={X(mark.x)} x2={X(mark.x)} y1={16} y2={b} stroke="var(--ovu)" strokeWidth={1.5} /><text x={X(mark.x)} y={12} fontSize={11} fontWeight={600} textAnchor={X(mark.x) > R - 50 ? 'end' : X(mark.x) < 50 ? 'start' : 'middle'} fill="var(--ink)">{mark.l}</text></>}
         {segs.map((d, k) => <path key={k} d={d} fill="none" stroke={c} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />)}
         {dots && pts.length < 60 && pts.map((p, k) => <circle key={k} cx={X(p.x)} cy={Y(p.v)} r={pts.length > 34 ? 2.6 : 4} fill={c} stroke="var(--card)" strokeWidth={2} />)}

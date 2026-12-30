@@ -1,5 +1,5 @@
 // Tout ce que l'app sait à un instant donné, recalculé à chaque changement.
-import { at, fromYMD, iso, num, parts, plural, rel, short } from './date.ts';
+import { at, between, cap, fromYMD, iso, num, parts, plural, rel, short } from './date.ts';
 import { buildCycles, resolve, type Cycle, type RP } from './cycles.ts';
 import { CONCEPTION, ageOf, backtest, condition, convolve, fromOvulation, lengthModel, quantile, window80, type LenModel } from './predict.ts';
 import { hormonal, packInfo, type PackInfo } from './contraception.ts';
@@ -202,19 +202,19 @@ export function status(m: Model): Status {
   }
   const n = m.next!;
   if (m.late > 0) return { kicker: 'Retard', big: plural(m.late, 'jour'), sub: m.lateOut ? 'Au-delà de ta marge habituelle' : 'Encore dans ta marge habituelle', tone: 'alert' };
-  if (m.fertility && t.ovu) return { kicker: t.ovuSure ? 'Ovulation repérée' : 'Ovulation estimée', big: "Aujourd'hui", sub: `Prochaines règles ${rel(n.mode, m.today)}`, tone: 'ovulation' };
+  if (m.fertility && t.ovu) return { kicker: t.ovuSure ? 'Ovulation repérée' : 'Ovulation estimée', big: 'Aujourd’hui', sub: `Prochaines règles ${rel(n.mode, m.today)}`, tone: 'ovulation' };
   if (m.fertility && t.fertile && m.ovu) return { kicker: 'Fenêtre fertile', big: `Ovulation ${rel(m.ovu.d, m.today)}`, sub: `Jour ${m.cur.day} du cycle`, tone: 'fertile' };
-  if (n.days <= 0) return { kicker: 'Règles', big: "Attendues aujourd'hui", sub: `Entre le ${short(n.lo)} et le ${short(n.hi)}`, tone: 'period' };
-  return { kicker: 'Règles dans', big: plural(n.days, 'jour'), sub: n.hi > n.lo ? `Vers le ${short(n.mode)}, entre le ${short(n.lo)} et le ${short(n.hi)}` : `Le ${short(n.mode)}`, tone: n.days <= 5 ? 'luteal' : 'calm' };
+  if (n.days <= 0) return { kicker: 'Règles', big: 'Attendues aujourd’hui', sub: cap(between(n.lo, n.hi)), tone: 'period' };
+  return { kicker: 'Règles dans', big: plural(n.days, 'jour'), sub: n.hi > n.lo ? `Vers le ${short(n.mode)}, ${between(n.lo, n.hi)}` : `Le ${short(n.mode)}`, tone: n.days <= 5 ? 'luteal' : 'calm' };
 }
 
 export const PHASES: Record<Phase, { l: string; d: string }> = {
-  period: { l: 'Règles', d: "La muqueuse de l'utérus s'évacue. Les hormones sont au plus bas, l'énergie aussi parfois." },
+  period: { l: 'Règles', d: 'La muqueuse de l’utérus s’évacue. Les hormones sont au plus bas, l’énergie aussi parfois.' },
   follicular: { l: 'Phase folliculaire', d: 'Les œstrogènes remontent. Beaucoup se sentent plus légères et plus énergiques.' },
-  fertile: { l: 'Fenêtre fertile', d: "Les spermatozoïdes survivent jusqu'à 5 jours : un rapport maintenant peut mener à une grossesse." },
-  ovulation: { l: 'Ovulation', d: "L'ovaire libère un ovule, fécondable environ 24 heures." },
+  fertile: { l: 'Fenêtre fertile', d: 'Les spermatozoïdes survivent jusqu’à 5 jours : un rapport maintenant peut mener à une grossesse.' },
+  ovulation: { l: 'Ovulation', d: 'L’ovaire libère un ovule, fécondable environ 24 heures.' },
   luteal: { l: 'Phase lutéale', d: 'La progestérone domine. La température monte de quelques dixièmes.' },
-  pms: { l: 'Jours prémenstruels', d: "Les hormones chutent avant les règles. C'est là que le syndrome prémenstruel (SPM) se manifeste." },
+  pms: { l: 'Jours prémenstruels', d: 'Les hormones chutent avant les règles. C’est là que le syndrome prémenstruel (SPM) se manifeste.' },
 };
 
 export const ageFull = (st: State) => ageOf(st.profile);

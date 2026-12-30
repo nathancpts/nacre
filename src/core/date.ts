@@ -42,9 +42,11 @@ export const span = (a: number, b: number) => {
   const p = parts(a), q = parts(b);
   return p.m === q.m && p.y === q.y ? `du ${first(p.d)} au ${short(b)}` : `du ${short(a)} au ${short(b)}`;
 };
+/** « entre le 1er et le 5 janv. » */
+export const between = (a: number, b: number) => { const p = parts(a), q = parts(b); return p.m === q.m ? `entre le ${first(p.d)} et le ${short(b)}` : `entre le ${short(a)} et le ${short(b)}`; };
 export const rel = (n: number, today: number): string => {
   const d = n - today;
-  if (d === 0) return "aujourd'hui";
+  if (d === 0) return 'aujourd’hui';
   if (d === 1) return 'demain';
   if (d === 2) return 'après-demain';
   if (d === -1) return 'hier';
@@ -54,4 +56,10 @@ export const rel = (n: number, today: number): string => {
 export const plural = (n: number, s: string, p = s + 's') => `${n.toLocaleString('fr-FR')} ${Math.abs(n) < 2 ? s : p}`;
 export const dur = (min: number) => { const h = Math.floor(min / 60), m = Math.round(min % 60); return h ? `${h} h${m ? ' ' + pad(m) : ''}` : `${m} min`; };
 export const nf = (x: number, d = 1) => x.toLocaleString('fr-FR', { maximumFractionDigits: d, minimumFractionDigits: 0 });
-export const strip = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/[’‘]/g, "'").toLowerCase();
+/** « Irritable, triste » : majuscule au premier seulement, sigles intacts. */
+export const listing = (l: string[]) => l.map((x, i) => (i && !/^[A-ZÉ]{2}/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x)).join(', ');
+/** Ferme la phrase sans doubler le point d'une abréviation (« 5 janv. »). */
+export const stop = (s: string) => (s.endsWith('.') ? s : s + '.');
+/** Espaces insécables à la française, pour les textes chargés à l'exécution. */
+export const typo = (s: string) => s.replace(/ ([:;?!%»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+export const strip = (s: string) => s.replace(/[\u00a0\u202f]/g, ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/[’‘]/g, "'").toLowerCase();

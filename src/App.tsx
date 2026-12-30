@@ -4,6 +4,7 @@ import { hashPin } from './lock.ts';
 import { native, onNative, type Insets } from './native/bridge.ts';
 import { back, closeDialog, closeToast, go, guards, navState, openSheet, toast, useNav, type Tab } from './ui/nav.ts';
 import { Btn, Icon, Page, cx } from './ui/kit.tsx';
+import { PearlDefs } from './ui/dial.tsx';
 import { Home } from './screens/Home.tsx';
 import { Calendar } from './screens/Calendar.tsx';
 import { Analyses, LinksView, Metric, MoonView, NormsView, PmsView, RecapView } from './screens/Analyses.tsx';
@@ -20,6 +21,9 @@ const TABS: [Tab, string, string, ComponentType][] = [['home', 'Résumé', 'Flow
 const PUSH: Record<string, ComponentType<{ p: any }>> = { article: ArticleView, studies: Studies, weather: Weather, norms: NormsView, links: LinksView, pms: PmsView, moon: MoonView, recap: RecapView, metric: Metric, higham: Higham, alerts: AlertsView, sos: Sos, remedies: Remedies, timer: TimerView, moment: Moment, valise: Valise, stock: Stock, late: LateView, pill: PillView, infection: Infection, guide: GuideView, emotions: Emotions, capsules: Capsules, lab: Lab, carte: DayCard, meds: Meds, med: MedView, contraception: Contraception, contra: ContraView, dossier: Dossier, week: WeekView, visits: Visits, kicks: Kicks, labor: Labor, bag: Bag, foods: Foods, pregweight: PregWeight, profile: Profile, me: Me, mycycle: MyCycle, myhealth: MyHealth, notifs: Notifs, privacy: Privacy, data: Data, cats: Cats, about: About, update: Update } as any;
 const SHEETS: Record<string, ComponentType<{ p: any; out?: boolean }>> = { log: LogSheet, day: DaySheet, start: StartSheet, body: BodySheet, pad: PadSheet, after: AfterSheet, pins: Pins, theme: ThemeSheet, pin: PinSheet, agenda: AgendaSheet, mycontra: MyContra, pregstart: PregStart, pregedit: PregEdit } as any;
 
+// Version d'essai : les robots de test ouvrent les écrans directement.
+if (native.info().debug) (window as any).__nav = { go, openSheet, routes: Object.keys(PUSH), sheets: Object.keys(SHEETS) };
+
 /** Routes ouvertes par une notification, un raccourci ou la tuile. */
 function openRoute(r: string) {
   const alias: Record<string, string> = { stock: 'stock', valise: 'valise', visits: 'visits', remedy: 'remedies', temp: 'log', peri: 'log', analyses: 'analyses' };
@@ -29,7 +33,7 @@ function openRoute(r: string) {
   if (r === 'pregstart') return openSheet('pregstart');
   const x = alias[r] ?? r;
   if (x === 'remedies') { const p = [...getState().remedies].reverse().find(y => y.after === undefined); if (p) return openSheet('after', { id: p.id }); }
-  if (PUSH[x] || x === 'log' || TABS.some(t => t[0] === x)) go(x);
+  if (PUSH[x] || x === 'log' || x.startsWith('article:') || TABS.some(t => t[0] === x)) go(x);
 }
 
 class Guard extends Component<{ children: ReactNode; k: string }, { err: string }> {
@@ -76,11 +80,11 @@ export function App() {
     return () => { off(); mq.removeEventListener('change', f); };
   }, []);
   const unlock = useCallback(() => setLocked(false), []);
-  if (locked) return <div className="app"><Lock open={unlock} /></div>;
-  if (!st.onboarded) return <div className="app"><Onboarding /><Overlay /></div>;
+  if (locked) return <div className="app"><PearlDefs /><Lock open={unlock} /></div>;
+  if (!st.onboarded) return <div className="app"><PearlDefs /><Onboarding /><Overlay /></div>;
   const deep = nav.stack.some(x => !x.out);
   return (
-    <div className="app">
+    <div className="app"><PearlDefs />
       {TABS.map(([id, , , C]) => (seen.has(id) || nav.tab === id) && <section key={id} className="screen" hidden={nav.tab !== id} aria-hidden={deep}><Guard k={id}><C /></Guard></section>)}
       <div className={cx('tabs', deep && 'off')}><nav>{TABS.map(([id, l, ic]) => <button key={id} aria-current={nav.tab === id ? 'page' : undefined} onClick={() => { native.haptic('tick'); if (navState().tab === id) document.querySelector('.screen:not([hidden]) .scroll')?.scrollTo({ top: 0, behavior: 'smooth' }); else go(id); }}><Icon n={ic} s={23} />{l}</button>)}</nav><button className="add" aria-label="Noter" onClick={() => openSheet('log')}><Icon n="Plus" s={26} /></button></div>
       {nav.stack.map(r => { const C = PUSH[r.id]; return C ? <section key={r.key} className={cx('screen pushed', r.out && 'out')} style={{ zIndex: 30 }}><Guard k={r.id}><C p={r.p} /></Guard></section> : null; })}
