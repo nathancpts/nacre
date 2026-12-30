@@ -5,14 +5,6 @@ import { fertLabel, PHASES, status, type Model } from '../core/model.ts';
 import { native } from '../native/bridge.ts';
 import { Forme, lueur, scene } from './forme.tsx';
 
-/** Dégradés des perles, posés une seule fois à la racine : un dégradé placé dans un écran masqué disparaît partout. */
-export const PearlDefs = () => (
-  <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs>{(['n', 'r', 'f', 'o'] as const).map(k => {
-    const S = { n: ['var(--pearl1)', 'var(--pearl2)', 'var(--pearl3)'], r: ['#fbc4d5', '#f286a9', '#e2688f'], f: ['#bfe4d3', '#5cb591', '#3a9a75'], o: ['#d9cefb', '#a28cf2', '#8267dc'] }[k];
-    return <radialGradient key={k} id={'pg-' + k} cx=".34" cy=".28" r=".9"><stop offset="0" stopColor={S[0]} /><stop offset=".5" stopColor={S[1]} /><stop offset="1" stopColor={S[2]} /></radialGradient>;
-  })}</defs></svg>
-);
-
 /** Premier jour affiché et nombre de jours du cycle en cours. */
 export const spanOf = (m: Model) => {
   const hor = m.mode === 'hormonal' && !!m.pack, s0 = hor ? m.today - m.pack!.day + 1 : m.cur?.s ?? m.today;

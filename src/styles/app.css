@@ -177,7 +177,7 @@ ul.pts { list-style: none; padding: 0; margin: 0; } ul.pts li { position: relati
 @keyframes zoom { from { transform: scale(.9); opacity: 0; } }
 .toast { position: absolute; z-index: 70; left: 50%; bottom: calc(var(--sb) + 96px); transform: translateX(-50%); max-width: calc(100% - 40px); background: var(--ink); color: var(--bg); border-radius: 99px; padding: 14px 21px; font-size: 15px; font-weight: 550; display: flex; gap: 14px; align-items: center; animation: toast .36s var(--spring); white-space: nowrap; } .toast button { font-weight: 700; color: #ff9dbf; } [data-theme='dark'] .toast button { color: #c91e5d; } @keyframes toast { from { transform: translate(-50%, 24px); opacity: 0; } }
 
-/* ---------- Perles ---------- */
+/* ---------- Pastilles du calendrier ---------- */
 .pearl { --a: var(--pearl1); --b: var(--pearl2); --z: var(--pearl3); position: relative; display: grid; place-items: center; border-radius: 99px; background: radial-gradient(circle at 34% 28%, var(--a), var(--b) 46%, var(--z)); color: var(--pearl-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .pearl.period { background: #f7a9c2; color: #4a1329; } .pearl.fertile { background: #b5e0cd; color: #0f3a2a; } .pearl.ovulation { background: #c5b5f8; color: #281a5c; } .pearl.none { background: none; color: var(--ink); }
 .pearl.guess { background: none; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--g) calc(var(--p, 1) * 100%), transparent); color: var(--gt, var(--g)); } .pearl.guess::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--g); opacity: calc(var(--p, 1) * .17); }

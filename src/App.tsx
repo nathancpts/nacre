@@ -5,7 +5,6 @@ import { hashPin } from './lock.ts';
 import { native, onNative, type Insets } from './native/bridge.ts';
 import { ask, back, closeDialog, closeToast, go, guards, navState, openSheet, toast, useNav, type Tab } from './ui/nav.ts';
 import { Btn, Icon, Page, cx } from './ui/kit.tsx';
-import { PearlDefs } from './ui/dial.tsx';
 import { Forme } from './ui/forme.tsx';
 import { Home } from './screens/Home.tsx';
 import { Calendar } from './screens/Calendar.tsx';
@@ -86,12 +85,12 @@ export function App() {
     return () => { off(); mq.removeEventListener('change', f); };
   }, []);
   const unlock = useCallback(() => setLocked(false), []);
-  if (vaultClosed) return <div className="app"><PearlDefs /><Vault /><Overlay /></div>;
-  if (locked) return <div className="app"><PearlDefs /><Lock open={unlock} /></div>;
-  if (!st.onboarded) return <div className="app"><PearlDefs /><Onboarding /><Overlay /></div>;
+  if (vaultClosed) return <div className="app"><Vault /><Overlay /></div>;
+  if (locked) return <div className="app"><Lock open={unlock} /></div>;
+  if (!st.onboarded) return <div className="app"><Onboarding /><Overlay /></div>;
   const deep = nav.stack.some(x => !x.out);
   return (
-    <div className="app"><PearlDefs />
+    <div className="app">
       {TABS.map(([id, , , C]) => (seen.has(id) || nav.tab === id) && <section key={id} className="screen" hidden={nav.tab !== id} aria-hidden={deep}><Guard k={id}><C /></Guard></section>)}
       <div className={cx('tabs', deep && 'off')}><nav>{TABS.map(([id, l, ic]) => <button key={id} aria-label={l} aria-current={nav.tab === id ? 'page' : undefined} onClick={() => { native.haptic('tick'); if (navState().tab === id) document.querySelector('.screen:not([hidden]) .scroll')?.scrollTo({ top: 0, behavior: 'smooth' }); else go(id); }}><Icon n={nav.tab === id ? ic.slice(0, -4) : ic} s={25} /></button>)}</nav><button className="add" aria-label="Noter" onClick={() => openSheet('log')}><Icon n="Plus" s={25} /></button></div>
       {nav.stack.map(r => { const C = PUSH[r.id]; return C ? <section key={r.key} className={cx('screen pushed', r.out && 'out')} style={{ zIndex: 30 }}><Guard k={r.id}><C p={r.p} /></Guard></section> : null; })}
