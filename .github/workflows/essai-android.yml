@@ -34,12 +34,13 @@ jobs:
       - name: Démarrage du téléphone virtuel
         run: |
           export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
+          export ANDROID_AVD_HOME=$HOME/.android/avd && mkdir -p "$ANDROID_AVD_HOME"
           IMG="system-images;android-${{ matrix.api }};google_apis;x86_64"
           (yes || true) | sdkmanager --licenses > /dev/null 2>&1 || true
           sdkmanager --install emulator platform-tools "$IMG" > /tmp/sdk.log 2>&1 || (tail -30 /tmp/sdk.log; exit 1)
           echo no | avdmanager create avd -n nacre -k "$IMG" -d pixel_6 --force
           nohup emulator -avd nacre -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none > /tmp/emu.log 2>&1 &
-          timeout 120 adb wait-for-device
+          timeout 180 adb wait-for-device || (echo "--- journal du téléphone virtuel"; tail -60 /tmp/emu.log; emulator -list-avds; exit 1)
           timeout 420 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 3; done'
           for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 0; done
           adb shell input keyevent 82
