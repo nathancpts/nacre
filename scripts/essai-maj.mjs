@@ -43,6 +43,6 @@ await step('installer depuis l’app', async () => {
   shot('bloquee'); throw new Error(`restée en ${version()}. Étapes : ${vus.join(', ')}. À l'écran : ${textes(lire()).map(x => x.t).join(' / ').slice(0, 400)}`);
 });
 await step('la version a changé', async () => { let v; for (let k = 0; k < 40; k++) { v = version(); if (v === der.versionName) return v; await wait(3000); } throw new Error(`restée en ${v}, attendu ${der.versionName}`); });
-await step('le journal est toujours là', async () => { await wait(3000); adb('shell', 'am', 'start', '-W', '-n', `${PKG}/.IconNacre`); await wait(6000); shot('apres'); return touche(/^Camille$/, { tape: false }); });
+await step('le journal est toujours là', async () => { await wait(3000); adb('shell', 'am', 'start', '-W', '-n', `${PKG}/.IconNacre`); await wait(6000); shot('apres'); return touche(/Camille$/, { tape: false }); });
 await step('l’icône dans la liste des apps', async () => { adb('shell', 'input', 'keyevent', 'HOME'); await wait(1500); adb('shell', 'input', 'swipe', String(W >> 1), String(Math.round(H * 0.85)), String(W >> 1), String(Math.round(H * 0.2)), '250'); await wait(2500); shot('apps'); return touche(/^Nacre$/, { defile: true, tape: false }).finally(() => shot('icone')); });
 console.log(ko ? 'Mise à jour en échec' : 'Tout est bon'); process.exit(ko ? 1 : 0);

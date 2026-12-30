@@ -68,7 +68,7 @@ strong { font-weight: 650; }
 .bar-in { height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .bar b { position: absolute; left: 74px; right: 74px; text-align: center; font-weight: 600; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity .2s; pointer-events: none; }
 .bar.stuck { background: var(--glass); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
-.bar.stuck b, .bar.keep b { opacity: 1; }
+.bar.stuck b, .bar.keep b { opacity: 1; } .bar-in:has(> span > :nth-child(2)) > b { left: 122px; right: 122px; }
 .bar.home { position: absolute; left: 0; right: 0; top: 0; opacity: 0; pointer-events: none; transition: opacity .2s; } .bar.home.stuck { opacity: 1; } .bar.home .bar-in { height: 46px; }
 .ib { min-width: 44px; height: 44px; padding: 0 12px; border-radius: 99px; display: grid; place-items: center; background: var(--card); color: var(--ink); font-weight: 600; font-size: 15px; } .ib:active { background: var(--card2); } .ib:disabled { opacity: .35; } .wash ~ .bar .ib, .top .ib { background: var(--glass); box-shadow: var(--soft); }
 .bar .none { min-width: 0; padding: 0; width: 0; background: none; box-shadow: none; }
