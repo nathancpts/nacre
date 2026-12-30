@@ -18,9 +18,10 @@ jobs:
       matrix:
         include:
           - { api: 30, essai: essai-android }
-          - { api: 34, essai: essai-android }
           - { api: 35, essai: essai-android }
-          - { api: 34, essai: essai-maj }
+          - { api: 36, essai: essai-android }
+          - { api: 35, essai: essai-maj }
+          - { api: 36, essai: essai-maj }
     steps:
       - uses: actions/checkout@v4
       - name: Outils
@@ -63,6 +64,7 @@ jobs:
           export PATH=$ANDROID_HOME/platform-tools:$PATH
           mkdir -p sortie && timeout 60 adb logcat -d > sortie/logcat.txt 2>/dev/null || true
           grep -E "AndroidRuntime|NacreJS|Nacre  |fr.kuuro" sortie/logcat.txt | tail -400 > sortie/app.txt || true
+          echo "--- arrêts"; (timeout 40 adb logcat -d -b all 2>/dev/null || true) | grep -E "Fatal signal|am_crash|am_proc_died|am_kill|am_anr|Render process|onRenderProcessGone|surfaceflinger.*died|lowmemorykiller" | grep -E "nacre|webview|sandboxed|surfaceflinger|system_server|Fatal" | tail -15 | cut -c1-240 || true
           rm -f sortie/logcat.txt; cp /tmp/emu.log sortie/ 2>/dev/null || true; ls -la sortie
           echo "--- appareil"; timeout 20 adb devices || true; pgrep -f qemu-system > /dev/null && echo "téléphone virtuel vivant" || echo "téléphone virtuel arrêté"; tail -15 /tmp/emu.log || true; free -m; sudo dmesg | grep -iE "killed process|oom|segfault|qemu" | tail -8 || true
           echo "--- app"; grep -E "FATAL|crash|Renderer|NacreJS" sortie/app.txt | tail -30 || true

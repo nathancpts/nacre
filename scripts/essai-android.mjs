@@ -33,7 +33,7 @@ await step('bouton de notification', async () => { try {
   const lire = () => { adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml'); return adb('shell', 'cat', '/sdcard/ui.xml'); }, B = 'bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"', oui = x => x.match(new RegExp(`text="Oui"[^>]*${B}`, 'i'));
   let x = lire(), m = oui(x);
   // depuis Android 12, il faut déplier le groupe, puis la notification, pour voir ses boutons
-  const [large] = adb('shell', 'wm', 'size').match(/\d+(?=x)/).map(Number), tape = async (px, py) => { adb('shell', 'input', 'tap', String(Math.round(px)), String(Math.round(py))); await wait(1600); x = lire(); m = oui(x); };
+  const large = Number(adb('shell', 'wm', 'size').trim().split('\n').pop().match(/\d+(?=x)/)[0]), tape = async (px, py) => { adb('shell', 'input', 'tap', String(Math.round(px)), String(Math.round(py))); await wait(1600); x = lire(); m = oui(x); };
   if (!m) { const e = x.match(new RegExp(`resource-id="android:id/expand_button[^>]*${B}`)); if (e) await tape((+e[1] + +e[3]) / 2, (+e[2] + +e[4]) / 2); }
   for (const dx of [0.892, 0.9, 0.87]) { if (m) break; const t = x.match(new RegExp(`text="Essai immédiat"[^>]*${B}`)); if (t) await tape(large * dx, (+t[2] + +t[4]) / 2 + 12); }
   shot('notification-depliee'); has(m, 'bouton introuvable : ' + [...x.matchAll(/ text="([^"]+)"/g)].map(y => y[1]).join(' / ').slice(0, 400));
