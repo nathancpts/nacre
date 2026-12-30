@@ -12,6 +12,7 @@ import { Body } from '../ui/body.tsx';
 import { Btn, Chip, Icon, Range, Seg, Sheet, Stepper, cx, vars, color } from '../ui/kit.tsx';
 import { closeSheet, go, openSheet, toast } from '../ui/nav.ts';
 import { MedChecks } from './modules.tsx';
+import { Face, MOOD } from '../ui/perle.tsx';
 
 /** Catégories utiles à cette personne : âge, objectif, grossesse, préférences. */
 export function visible(st: State): Cat[] {
@@ -35,8 +36,8 @@ export function favCats(st: State): string[] {
   return [...new Set(l)].slice(0, 11);
 }
 
-const FACES: [number, string, string][] = [[1, 'SmileySad', 'Très mal'], [2, 'SmileyNervous', 'Mal'], [3, 'SmileyMeh', 'Moyen'], [4, 'Smiley', 'Bien'], [5, 'SmileyWink', 'Très bien']];
-const Faces = ({ v, set, c, l }: { v?: number; set: (n: number | undefined) => void; c: string; l: string }) => <div style={vars({ '--c': color(c) })}><p className="small muted" style={{ margin: '14px 0 8px' }}>{l}</p><div className="face">{FACES.map(([n, ic, t]) => <button key={n} aria-label={t} aria-pressed={v === n} onClick={() => { native.haptic('tick'); set(v === n ? undefined : n); }}><Icon n={ic} s={30} /></button>)}</div></div>;
+const FACES: [number, string][] = [[1, 'Très mal'], [2, 'Mal'], [3, 'Moyen'], [4, 'Bien'], [5, 'Très bien']];
+const Faces = ({ v, set, c, l }: { v?: number; set: (n: number | undefined) => void; c: string; l: string }) => <div style={vars({ '--c': color(c) })}><p className="small muted" style={{ margin: '14px 0 8px' }}>{l}</p><div className="face">{FACES.map(([n, t]) => <button key={n} aria-label={t} aria-pressed={v === n} onClick={() => { native.haptic('tick'); set(v === n ? undefined : n); }}><Face id={'q' + n} size={50} /></button>)}</div></div>;
 
 function Head({ c, extra }: { c: { ic: string; l: string; color: string; why?: string }; extra?: React.ReactNode }) {
   const [why, set] = useState(false);
@@ -71,7 +72,8 @@ function CatBlock({ c, d, st }: { c: Cat; d: number; st: State }) {
     <div className="card" id={'cat-' + c.id}><Head c={c} />
       {c.id === 'pain' && <><div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 12 }}><Range label="Intensité de la douleur" v={n.pain ?? 0} c="pain" set={v => { setNum(d, 'pain', v || undefined); }} /><span className="num" style={{ fontSize: 22, minWidth: 27, textAlign: 'right' }}>{n.pain ?? 0}</span></div></>}
       {c.id === 'sleep' && <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}><span>Durée</span><Stepper v={n.sleep ?? 0} min={0} max={900} step={15} f={v => (v ? dur(v) : '–')} set={v => setNum(d, 'sleep', !n.sleep ? (v > 0 ? 450 : undefined) : v || undefined)} /></div>}
-      <div className="chips">{items.map(i => <Chip key={i.id} c={c.color} warn={i.warn} on={sel.includes(i.id)} set={() => toggleItem(d, c.id, i.id)}>{i.l}</Chip>)}</div>
+      {c.id === 'mood' ? <><div className={cx('moods', sel.length > 0 && 'any')}>{items.filter(i => MOOD[i.id] && i.id !== 'dark').map(i => <button key={i.id} aria-pressed={sel.includes(i.id)} onClick={() => { native.haptic('tick'); toggleItem(d, c.id, i.id); }}><Face id={i.id} size={54} />{i.l}</button>)}</div><div className="chips" style={{ marginTop: 16 }}>{items.filter(i => !MOOD[i.id] || i.id === 'dark').map(i => <Chip key={i.id} c={c.color} warn={i.warn} on={sel.includes(i.id)} set={() => toggleItem(d, c.id, i.id)}>{i.l}</Chip>)}</div></>
+        : <div className="chips">{items.map(i => <Chip key={i.id} c={c.color} warn={i.warn} on={sel.includes(i.id)} set={() => toggleItem(d, c.id, i.id)}>{i.l}</Chip>)}</div>}
       {c.id === 'pain' && <button className="link small" style={{ paddingTop: 14, display: 'flex', gap: 6, alignItems: 'center' }} onClick={() => openSheet('body', { d })}><Icon n="PersonArmsSpread" s={18} />{l?.zones ? `Carte de la douleur : ${plural(Object.keys(l.zones).length, 'zone')}` : 'Montrer où sur le corps'}</button>}
       {c.id === 'sleep' && <Faces l="Qualité" c="sleep" v={n.sleepq} set={v => setNum(d, 'sleepq', v)} />}
       {c.id === 'sex' && sel.some(x => !['none', 'low', 'high'].includes(x)) && (ageOf(st.profile) ?? 30) >= 18 && <Faces l="Plaisir" c="love" v={n.pleasure} set={v => setNum(d, 'pleasure', v)} />}
@@ -119,7 +121,7 @@ export function LogSheet({ p, out }: { p: { d?: number; cat?: string }; out?: bo
   return (
     <Sheet full out={out} title={d === T ? 'Aujourd’hui' : cap(rel(d, T).length < 13 && T - d < 3 ? rel(d, T) : short(d))} right={<><button className="x" aria-label="Jour précédent" onClick={() => { native.haptic('tick'); setD(d - 1); }}><Icon n="CaretLeft" s={16} /></button><button className="x" aria-label="Jour suivant" disabled={d >= T} style={{ opacity: d >= T ? 0.35 : 1 }} onClick={() => { native.haptic('tick'); setD(d + 1); }}><Icon n="CaretRight" s={16} /></button></>}>
       <p className="muted small" style={{ margin: '-6px 2px 12px' }}>{cap(long(d))}{m.info(d).cd && !preg ? `, jour ${m.info(d).cd} du cycle` : ''}</p>
-      <div className="card" style={{ padding: 12 }}><textarea className="field" rows={txt ? 3 : 1} value={txt} onChange={e => setTxt(e.target.value)} placeholder="Raconte : « mal au ventre, crevée, dormi 6h30 »" style={{ background: 'none', padding: '6px 6px' }} />
+      <div className="card" style={{ padding: 12 }}><textarea className="field" rows={txt ? 3 : 1} value={txt} onChange={e => setTxt(e.target.value)} placeholder="Écris-le : mal au ventre, dormi 6 h" style={{ background: 'none', padding: '6px 6px' }} />
         {hits > 0 && r && <><div className="chips" style={{ marginTop: 8 }}>{r.flow !== undefined && <span className="tag" style={{ background: 'var(--period-s)', color: 'var(--period-t)' }}>Flux : {FLOWS[r.flow].toLowerCase()}</span>}{r.found.map(x => <span key={x.cat + x.id} className="tag">{label(x.cat, x.id)}</span>)}{r.nums.map(x => <span key={x} className="tag info">{x}{x === 'Douleur' ? ` ${r.log.num.pain}/10` : x === 'Sommeil' ? ` ${dur(r.log.num.sleep)}` : ''}</span>)}{r.pads.length > 0 && <span className="tag info">{plural(r.pads.length, 'protection')}</span>}</div><div className="mt"><Btn k="sm" ic="Check" on={apply}>Cocher tout ça</Btn></div></>}
         {r && !hits && <p className="small muted" style={{ padding: '4px 6px 2px' }}>Rien reconnu pour l’instant. Tu peux aussi l’enregistrer en note plus bas.</p>}</div>
       <div className="hs" style={{ gap: 7, margin: '14px -18px', padding: '0 18px' }}>

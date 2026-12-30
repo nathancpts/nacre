@@ -5,29 +5,32 @@ import { back, closeSheet } from './nav.ts';
 
 export const vars = (o: Record<string, string | number>) => o as CSSProperties;
 export const color = (c: string) => `var(--c-${c})`;
+export const soft = (c: string) => `var(--s-${c})`;
+/** Couleur vive et pastel d'une famille, à poser sur un élément. */
+export const hue = (c: string) => vars({ '--c': color(c), '--s': soft(c) });
 export const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(' ');
 
 export const Icon = ({ n, s = 20, className, style }: { n: string; s?: number; className?: string; style?: CSSProperties }) => (
   <svg width={s} height={s} viewBox="0 0 256 256" fill="currentColor" className={className} style={style} aria-hidden="true"><path d={ICONS[n] ?? ''} /></svg>
 );
-export const Tile = ({ n, c }: { n: string; c?: string }) => <span className="tile" style={c ? vars({ '--c': color(c) }) : undefined}><Icon n={n} s={18} /></span>;
+export const Tile = ({ n, c }: { n: string; c?: string }) => <span className="tile" style={c ? hue(c) : undefined}><Icon n={n} s={20} /></span>;
 
 /* ---------- Écran ---------- */
-export function Page({ title, large = true, sub, right, tab, wash, children, onBack }: { title: string; large?: boolean; sub?: string; right?: ReactNode; tab?: boolean; wash?: boolean; children: ReactNode; onBack?: () => void }) {
+export function Page({ title, large = true, sub, right, tab, wash, top, children, onBack }: { title: string; large?: boolean; sub?: string; right?: ReactNode; tab?: boolean; wash?: boolean; top?: ReactNode; children: ReactNode; onBack?: () => void }) {
   const [stuck, setStuck] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   return (
     <>
       {wash && <div className="wash" />}
-      <header className={cx('bar', stuck && 'stuck', !large && 'keep')}>
+      <header className={cx('bar', !!top && 'home', stuck && 'stuck', !large && 'keep')}>
         <div className="bar-in">
-          {tab ? <span className="ib" /> : <button className="ib back" onClick={onBack ?? back} aria-label="Retour"><Icon n="CaretLeft" s={22} />Retour</button>}
+          {tab ? <span className="ib none" /> : <button className="ib" onClick={onBack ?? back} aria-label="Retour"><Icon n="CaretLeft" s={20} /></button>}
           <b aria-hidden={large}>{title}</b>
-          <span style={{ display: 'flex' }}>{right}</span>
+          <span style={{ display: 'flex', gap: 8 }}>{!top && right}</span>
         </div>
       </header>
       <div className="scroll" ref={ref} onScroll={e => { const y = e.currentTarget.scrollTop > (large ? 44 : 4); if (y !== stuck) setStuck(y); }}>
-        {large && <h1 className="lt">{sub && <small>{sub}</small>}{title}</h1>}
+        {top ?? (large && <h1 className="lt">{sub && <small>{sub}</small>}{title}</h1>)}
         {children}
       </div>
     </>
@@ -40,11 +43,15 @@ export const H2 = ({ children, act, on }: { children: ReactNode; act?: string; o
 export function Card({ ic, l, c = 'period', end, on, children, className }: { ic?: string; l?: string; c?: string; end?: ReactNode; on?: () => void; children?: ReactNode; className?: string }) {
   const T = on ? 'button' : 'div';
   return (
-    <T className={cx('card', className)} onClick={on} style={vars({ '--c': color(c) })}>
+    <T className={cx('card', className)} onClick={on} style={hue(c)}>
       {l && <div className="ch">{ic && <Icon n={ic} s={18} />}<span>{l}</span><span className="end">{end}{on && <Icon n="CaretRight" s={13} />}</span></div>}
       {children}
     </T>
   );
+}
+/** Widget de la mosaïque : pastille blanche, valeur en gras, graphique en bas. */
+export function Widget({ ic, c, v, l, wide, on, children, viz, bleed, act, className }: { ic: string; c: string; v: ReactNode; l?: ReactNode; wide?: boolean; on?: () => void; children?: ReactNode; viz?: ReactNode; bleed?: ReactNode; act?: ReactNode; className?: string }) {
+  return <div role={on ? 'button' : undefined} tabIndex={on ? 0 : undefined} className={cx('w', wide && 'wide', className)} style={hue(c)} onClick={on} onKeyDown={e => { if (on && e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) on(); }}><header><i><Icon n={ic} s={21} /></i><span><b>{v}</b>{l && <em>{l}</em>}</span>{act}</header>{children}{viz && <div className="viz">{viz}</div>}{bleed && <div className="bleed">{bleed}</div>}</div>;
 }
 export const Row = ({ ic, c, t, d, v, on, red, chevron = true }: { ic?: string; c?: string; t: ReactNode; d?: ReactNode; v?: ReactNode; on?: () => void; red?: boolean; chevron?: boolean }) => {
   const T = on ? 'button' : 'div';

@@ -20,7 +20,7 @@ import { useEffect } from 'react';
 
 /** Petit calendrier de choix, réutilisé partout. */
 export function DatePick({ v, set, min, max, marks }: { v: number | null; set: (d: number) => void; min?: number; max?: number; marks?: number[] }) {
-  const p = parts(v ?? max ?? getToday()), [ym, setYM] = useState([p.y, p.m]), [y, m] = ym, a = fromYMD(y, m, 1), lead = (parts(a).w + 6) % 7;
+  const p = parts(v ?? Math.max(min ?? -1e9, Math.min(max ?? 1e9, getToday()))), [ym, setYM] = useState([p.y, p.m]), [y, m] = ym, a = fromYMD(y, m, 1), lead = (parts(a).w + 6) % 7;
   const sh = (k: number) => { const t = m + k; setYM([y + Math.floor(t / 12), ((t % 12) + 12) % 12]); };
   return <div><div style={{ display: 'flex', alignItems: 'center', marginBottom: 10 }}><strong style={{ flex: 1, fontSize: 17 }}>{cap(MONTHS[m])} {y}</strong><button aria-label="Mois précédent" style={{ padding: 9 }} onClick={() => sh(-1)}><Icon n="CaretLeft" s={18} /></button><button aria-label="Mois suivant" style={{ padding: 9 }} onClick={() => sh(1)}><Icon n="CaretRight" s={18} /></button></div>
     <div className="cal" style={{ rowGap: 1 }}>{['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => <span key={i}>{d}</span>)}{Array.from({ length: lead }, (_, i) => <i key={'x' + i} style={{ background: 'none' }} />)}{Array.from({ length: daysIn(y, m) }, (_, i) => { const d = a + i, off = (min !== undefined && d < min) || (max !== undefined && d > max), on = v === d || marks?.includes(d); return <button key={d} style={{ height: 43 }} disabled={off} aria-label={`${i + 1} ${MONTHS[m]}`} aria-pressed={!!on} onClick={() => { native.haptic('tick'); set(d); }}><span className={cx('pearl', on ? 'period' : 'none')} style={{ opacity: off ? 0.25 : 1 }}>{i + 1}</span></button>; })}</div></div>;

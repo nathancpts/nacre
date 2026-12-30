@@ -98,3 +98,18 @@ export function ArticleChart({ s }: { s: Spec }) {
   return null;
 }
 export { color };
+
+/* ---------- Mini graphiques des widgets ---------- */
+/** Aire pleine largeur, collée au bas du widget. */
+export function Area({ v, h = 66, at }: { v: number[]; h?: number; at?: number }) {
+  const id = useId(); if (v.length < 2) return null;
+  const a = Math.min(...v), z = Math.max(...v), P = v.map((x, i) => [(i / (v.length - 1)) * 200, h - 14 - ((x - a) / (z - a || 1)) * (h - 26)] as const);
+  const d = P.map(([x, y], i) => { if (!i) return `M${x},${y.toFixed(1)}`; const [q, w] = P[i - 1], c = (q + x) / 2; return `C${c.toFixed(1)},${w.toFixed(1)} ${c.toFixed(1)},${y.toFixed(1)} ${x.toFixed(1)},${y.toFixed(1)}`; }).join('');
+  const k = at ?? Math.max(0, v.length - 2), [cx, cy] = P[k];
+  return <div style={{ position: 'relative', height: h }}><svg viewBox={`0 0 200 ${h}`} preserveAspectRatio="none" width="100%" height={h} style={{ display: 'block' }} aria-hidden="true"><defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--c)" stopOpacity=".42" /><stop offset="1" stopColor="var(--c)" stopOpacity=".1" /></linearGradient></defs><path d={`${d}V${h}H0Z`} fill={`url(#${id})`} /><path d={d} fill="none" stroke="var(--c)" strokeWidth={2.4} vectorEffect="non-scaling-stroke" strokeLinecap="round" /></svg><i style={{ position: 'absolute', left: `${cx / 2}%`, top: cy, width: 13, height: 13, margin: '-6.5px 0 0 -6.5px', borderRadius: 9, background: 'var(--elev)', boxShadow: '0 0 0 2.4px var(--c)' }} /></div>;
+}
+/** Barres arrondies : la dernière, en noir, est celle d'aujourd'hui. */
+export function Bars({ v, l, h = 74, max, on = v.length - 1 }: { v: (number | null)[]; l?: string[]; h?: number; max?: number; on?: number }) {
+  const m = max ?? Math.max(1, ...v.map(x => x ?? 0));
+  return <div style={{ display: 'grid', gridTemplateColumns: `repeat(${v.length}, 1fr)`, gap: v.length > 9 ? 4 : 5, alignItems: 'end' }}>{v.map((x, i) => <span key={i} style={{ display: 'block' }}><i style={{ display: 'block', height: x ? Math.max(9, (x / m) * h) : 5, borderRadius: v.length > 9 ? 5 : 9, background: i === on && x ? 'var(--ink)' : 'var(--c)', opacity: i === on && x ? 1 : x ? 0.26 : 0.14 }} />{l && <small style={{ display: 'block', textAlign: 'center', fontSize: 12, marginTop: 6, color: i === on ? 'var(--ink)' : 'color-mix(in srgb, var(--ink) 55%, transparent)', fontWeight: i === on ? 650 : 450 }}>{l[i]}</small>}</span>)}</div>;
+}
