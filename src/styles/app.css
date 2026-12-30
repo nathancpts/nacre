@@ -230,6 +230,7 @@ table.tb { width: 100%; border-collapse: collapse; font-size: 14.5px; font-varia
 .hello .formes { position: relative; width: min(100%, 52vh, 420px); aspect-ratio: 1; margin: 0 auto; flex: none; }
 .hello .formes img { position: absolute; animation: flotte 9s ease-in-out infinite alternate; }
 @keyframes flotte { from { transform: translateY(-5px) rotate(-1.4deg); } to { transform: translateY(6px) rotate(1.6deg); } }
+.hello .btns .btn { font-size: 16px; padding-inline: 8px; white-space: nowrap; } .hello .small { font-size: 13.8px; }
 .hello h1 { font-size: 54px; font-weight: 550; letter-spacing: -.045em; line-height: 1; text-align: center; margin-top: 4px; }
 .hello > p:not(.small) { font-size: 20px; line-height: 1.36; color: var(--ink2); max-width: 290px; margin: 14px auto 0; text-align: center; text-wrap: balance; }
 

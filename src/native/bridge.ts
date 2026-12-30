@@ -12,6 +12,8 @@ export interface Msg { t: string; [k: string]: any }
 
 const N = (window as any).NacreNative as Native | undefined;
 export const isNative = !!N;
+/** Aperçu publié sur le web : journal fictif, sans téléphone derrière. */
+export const APERCU = !N && !!import.meta.env?.VITE_APERCU;
 const listeners = new Set<(m: Msg) => void>();
 (window as any).__native = (m: Msg) => listeners.forEach(f => f(m));
 export const onNative = (f: (m: Msg) => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
@@ -27,7 +29,7 @@ export const native = {
   events: (): Msg[] => { try { return JSON.parse(N ? N.events() : '[]'); } catch { return []; } },
   wipe: () => { if (N) N.wipe(); else { try { Object.keys(localStorage).filter(k => k.startsWith('nacre:')).forEach(k => localStorage.removeItem(k)); } catch { /* rien */ } } },
   pref: (k: string, v: string) => N?.pref(k, v),
-  info: (): Info => N ? JSON.parse(N.info()) : { version: '1.0.0', code: 0, sdk: 0, device: 'Navigateur', repo: 'nathancpts/nacre', dark: matchMedia('(prefers-color-scheme: dark)').matches, notif: false, exact: true, install: false, bio: false, insets: { top: +(new URLSearchParams(location.search).get('top') ?? 0), right: 0, bottom: +(new URLSearchParams(location.search).get('bottom') ?? 0), left: 0, ime: false }, debug: true, icon: 'IconNacre' },
+  info: (): Info => N ? JSON.parse(N.info()) : { version: '1.0.0', code: 0, sdk: 0, device: 'Navigateur', repo: 'nathancpts/nacre', dark: matchMedia('(prefers-color-scheme: dark)').matches, notif: false, exact: true, install: false, bio: false, insets: { top: +(new URLSearchParams(location.search).get('top') ?? (APERCU ? 12 : 0)), right: 0, bottom: +(new URLSearchParams(location.search).get('bottom') ?? 0), left: 0, ime: false }, debug: true, icon: 'IconNacre' },
   takeRoute: () => (N ? N.takeRoute() : ''),
   ready: () => N?.ready(),
   bars: (dark: boolean) => N?.bars(dark),
@@ -44,7 +46,7 @@ export const native = {
   notify: (o: object) => N?.notify(JSON.stringify(o)),
   askNotifications: () => (N ? N.askNotifications() : emit({ t: 'perm' })),
   settings: (w: 'notifications' | 'exact' | 'install' | 'app') => N?.settings(w),
-  open: (url: string) => (N ? N.open(url) : void window.open(url, '_blank', 'noopener')),
+  open: (url: string) => (N ? N.open(url) : void Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener' }).click()),
   share: (o: { text?: string; title?: string; name?: string; data?: string; mime?: string }) => { if (N) N.share(JSON.stringify(o)); else emit({ t: 'toast', text: 'Partage disponible sur le téléphone' }); },
   exportText: (name: string, mime: string, text: string) => {
     if (N) return N.exportFile(name, mime, b64(text));

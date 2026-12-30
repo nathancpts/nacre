@@ -8,8 +8,9 @@ import type { State } from '../core/types.ts';
 import type { Model } from '../core/model.ts';
 import type { ModuleId } from '../data/conditions.ts';
 import { padOf } from '../data/catalog.ts';
-import { isDecoy, periodEnd, periodStart, useModel, useStore } from '../store.ts';
-import { native } from '../native/bridge.ts';
+import { isDecoy, replaceState, periodEnd, periodStart, useModel, useStore } from '../store.ts';
+import { APERCU, native } from '../native/bridge.ts';
+import { defaults } from '../core/types.ts';
 import { Dial } from '../ui/dial.tsx';
 import { Forme } from '../ui/forme.tsx';
 import { AlertCard, Wx } from '../ui/bits.tsx';
@@ -52,6 +53,7 @@ export function Home() {
   return (
     <Page title="Résumé" tab wash top={top}>
       <h1 className="big">{phrase(st, m)}</h1>
+      {APERCU && <p className="small muted" style={{ margin: '-8px 2px 16px' }}>Aperçu, avec le journal fictif de Camille. <button className="link" onClick={() => replaceState(defaults())}>Voir le questionnaire</button></p>}
       <div className="btns">
         {preg ? (sa >= 34 ? <Btn k="card-b" ic="TimerLine" on={() => go('labor')}>Contractions</Btn> : sa >= 20 ? <Btn k="card-b" ic="FootprintsLine" on={() => go('kicks')}>Bébé bouge</Btn> : <Btn k="card-b" ic="BabyLine" on={() => go('week', { w: sa })}>Ma semaine</Btn>) : m.cur?.onPeriod ? <Btn k="card-b" ic="Check" on={() => { native.haptic('success'); periodEnd(T); toast('Fin des règles notée'); }}>Règles finies</Btn>
           : <Btn k="card-b" ic="DropLine" on={() => { native.haptic('success'); if (!m.cur) openSheet('start'); else { periodStart(T); toast('Début des règles noté', 'Changer', () => openSheet('start')); } }}>{m.mode === 'hormonal' ? 'Je saigne' : m.cur ? 'Règles arrivées' : 'Mes règles'}</Btn>}
