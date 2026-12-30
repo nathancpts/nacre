@@ -1,0 +1,14 @@
+name: Vérifier les articles
+# Les articles sont lus directement sur main : ce contrôle prévient si un ajout est incomplet.
+on:
+  push:
+    paths: ['content/**']
+  pull_request:
+    paths: ['content/**']
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/check-content.mjs

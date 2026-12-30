@@ -19,21 +19,23 @@ type Layer = 'flow' | 'pain' | 'mood' | 'energy' | 'sleep';
 /** La spirale : chaque tour est un cycle, même jour = même direction. Les répétitions sautent aux yeux. */
 export function Spiral({ st, m, layer, n = 8, on }: { st: State; m: Model; layer: Layer; n?: number; on?: (d: number) => void }) {
   const cs = m.cycles.filter(c => !c.skip).slice(-n), N = 31, r0 = 52, gap = (178 - r0) / Math.max(4, cs.length), s = Math.min(7.6, gap * 0.41);
-  const paint = (d: number): [string, number] => {
+  // [couleur, opacité, taille] : les jours sans rien de notable restent de simples points.
+  const dot: [string, number, number] = ['var(--ink3)', 0.5, 0.32];
+  const paint = (d: number): [string, number, number] => {
     const l = st.logs[iso(d)], i = m.info(d);
-    if (layer === 'flow') return i.real ? ['url(#pg-r)', 0.45 + 0.55 * Math.min(1, (l?.flow ?? 3) / 4)] : m.fertility && i.ovu ? ['url(#pg-o)', 1] : m.fertility && i.fertile ? ['url(#pg-f)', 0.75] : ['url(#pg-n)', 0.75];
-    if (!filled(l)) return ['var(--fill)', 0.55];
-    if (layer === 'pain') { const v = l.num.pain ?? 0; return v ? ['var(--period)', 0.22 + 0.78 * (v / 10)] : ['url(#pg-n)', 0.8]; }
-    if (layer === 'mood') { const lo = sign('low').test(l) || sign('irrit').test(l) || sign('anx').test(l), g = sign('good').test(l); return lo ? ['var(--ovu)', 1] : g ? ['var(--luteal)', 0.95] : ['url(#pg-n)', 0.8]; }
-    if (layer === 'energy') { const e = l.sel.energy?.[0]; return e ? ['var(--c-energy)', { high: 1, ok: 0.66, tired: 0.34, drained: 0.16 }[e] ?? 0.5] : ['var(--fill)', 0.55]; }
-    return l.num.sleep ? ['var(--c-sleep)', Math.min(1, Math.max(0.12, (l.num.sleep - 270) / 240))] : ['var(--fill)', 0.55];
+    if (layer === 'flow') return i.real ? ['var(--period)', 0.5 + 0.5 * Math.min(1, (l?.flow ?? 3) / 4), 1] : m.fertility && i.ovu ? ['var(--ovu)', 1, 1] : m.fertility && i.fertile ? ['var(--fertile)', 0.42, 0.74] : dot;
+    if (!filled(l)) return ['var(--ink3)', 0.22, 0.28];
+    if (layer === 'pain') { const v = l.num.pain ?? 0; return v ? ['var(--c-pain)', 0.35 + 0.65 * (v / 10), 0.5 + 0.5 * (v / 10)] : dot; }
+    if (layer === 'mood') { const lo = sign('low').test(l) || sign('irrit').test(l) || sign('anx').test(l), g = sign('good').test(l); return lo ? ['var(--ovu)', 1, 0.92] : g ? ['var(--luteal)', 0.8, 0.92] : dot; }
+    if (layer === 'energy') { const e = l.sel.energy?.[0]; return e ? ['var(--c-energy)', 0.8, { high: 1, ok: 0.72, tired: 0.46, drained: 0.28 }[e] ?? 0.5] : dot; }
+    return l.num.sleep ? ['var(--c-sleep)', 0.72, Math.min(1, Math.max(0.26, (l.num.sleep - 270) / 240))] : dot;
   };
   return <svg viewBox="0 0 380 380" width="100%" style={{ display: 'block', maxWidth: 420, margin: '0 auto' }} role="img" aria-label="Spirale des cycles">
-    {cs.map((c, k) => { const len = c.len ?? m.cur!.day; return Array.from({ length: Math.min(len, 46) }, (_, i) => { const d = c.s + i, t = k + Math.min(i, N) / N, a = ((-90 + (i / N) * 360) * Math.PI) / 180, r = r0 + t * gap, [f, o] = paint(d); return <circle key={d} cx={190 + r * Math.cos(a)} cy={190 + r * Math.sin(a)} r={d === m.today ? s * 1.25 : s} fill={f} opacity={o} stroke={d === m.today ? 'var(--ink)' : 'none'} strokeWidth={2} onClick={() => { native.haptic('tick'); on?.(d); }} />; }); })}
+    {cs.map((c, k) => { const len = c.len ?? m.cur!.day; return Array.from({ length: Math.min(len, 46) }, (_, i) => { const d = c.s + i, t = k + Math.min(i, N) / N, a = ((-90 + (i / N) * 360) * Math.PI) / 180, r = r0 + t * gap, [f, o, z] = paint(d), x = 190 + r * Math.cos(a), y = 190 + r * Math.sin(a); return <g key={d} onClick={() => { native.haptic('tick'); on?.(d); }}><circle cx={x} cy={y} r={s + 2} fill="transparent" /><circle cx={x} cy={y} r={s * z} fill={f} opacity={o} />{d === m.today && <circle cx={x} cy={y} r={s + 2.4} fill="none" stroke="var(--ink)" strokeWidth={2.2} />}</g>; }); })}
     <text x={190} y={186} textAnchor="middle" fontFamily="Figtree" fontWeight={700} fontSize={27} fill="var(--ink)">{cs.length}</text><text x={190} y={204} textAnchor="middle" fontSize={13} fill="var(--ink2)">{cs.length < 2 ? 'cycle' : 'cycles'}</text></svg>;
 }
 const LAY: [Layer, string][] = [['flow', 'Règles'], ['pain', 'Douleur'], ['mood', 'Humeur'], ['energy', 'Énergie'], ['sleep', 'Sommeil']];
-const LEG: Record<Layer, [string, string, number][]> = { flow: [['var(--period)', 'Règles', 1], ['var(--fertile)', 'Fertile', 1], ['var(--ovu)', 'Ovulation', 1]], pain: [['var(--period)', 'Légère', 0.35], ['var(--period)', 'Forte', 1]], mood: [['var(--luteal)', 'Bien', 1], ['var(--ovu)', 'Difficile', 1], ['var(--pearl3)', 'Neutre', 1]], energy: [['var(--c-energy)', 'Épuisée', 0.2], ['var(--c-energy)', 'Au top', 1]], sleep: [['var(--c-sleep)', 'Court', 0.2], ['var(--c-sleep)', 'Long', 1]] };
+const LEG: Record<Layer, [string, string, number][]> = { flow: [['var(--period)', 'Règles', 1], ['var(--fertile)', 'Fertile', 0.42], ['var(--ovu)', 'Ovulation', 1]], pain: [['var(--c-pain)', 'Légère', 0.42], ['var(--c-pain)', 'Forte', 1]], mood: [['var(--luteal)', 'Bien', 0.8], ['var(--ovu)', 'Difficile', 1], ['var(--ink3)', 'Neutre', 0.5]], energy: [['var(--c-energy)', 'Épuisée', 0.2], ['var(--c-energy)', 'Au top', 1]], sleep: [['var(--c-sleep)', 'Court', 0.2], ['var(--c-sleep)', 'Long', 1]] };
 
 export function SpiralCard() {
   const st = useStore(), m = useModel(), [l, setL] = useState<Layer>('flow');

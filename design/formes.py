@@ -142,6 +142,12 @@ def anneau(name='anneau'):
     reset(); n = 15; T = [('#fffaf6', '#f4e6ef', '#cdb8e2'), ('#fff0f2', '#ffb3c6', '#ea5f8b'), ('#fff', '#ddd0fb', '#9a80e6')]; ms = [nacre('p%d' % i, *c, iri=.8, rough=.16, coat=1, spread=1.1) for i, c in enumerate(T)]; e = link(bpy.data.objects.new('e', None))
     for i in range(n): a = i / n * 2 * math.pi; sphere(.232, (1.13 * math.cos(a), 1.13 * math.sin(a), 0), ms[1 if i in (3, 4, 5) else 2 if i == 11 else 0]).parent = e
     e.rotation_euler = (1.0, .22, 0); shot(name)
+def icone(name='icone', n=12):
+    """Icône : le collier vu de face, grosses perles, trois roses pour les règles et une lilas pour l'ovulation."""
+    reset(); C = [('#fffdfb', '#f7ecf2', '#d3bfe0'), ('#fff0f4', '#ff9fbb', '#de4a7c'), ('#fbf8ff', '#c7b0fb', '#7f5bdc')]; ms = [nacre('p%d' % i, *c, iri=.75, rough=.18, coat=1, spread=1.5) for i, c in enumerate(C)]
+    R = 1.12; r = R * math.sin(math.pi / n) * .97
+    for i in range(n): a = math.pi / 2 - i / n * 2 * math.pi; sphere(r, (R * math.cos(a), 0, R * math.sin(a)), ms[1 if i < 3 else 2 if i == 6 else 0])
+    shot(name)
 def ruban(name='ruban'):
     reset(); m = nacre('r', '#f4fff6', '#a9e3c8', '#3fae8c', iri=.7, rough=.26, coat=.7); n, nv = 300, 26; P = np.zeros((n, nv, 3))
     for i in range(n):
@@ -150,5 +156,5 @@ def ruban(name='ruban'):
     Q = np.concatenate([P, P[:1][:, [(j + nv // 2) % nv for j in range(nv)]]]); grid('r', Q, m, wrap_v=True, sub=1); shot(name)
 TEINTES = dict(rose=('#fff1f5', '#ffb3cc', '#e8558a'), corail=('#fff1ec', '#ffb09c', '#e2614a'), abricot=('#fff6ea', '#ffce9a', '#f0924a'), soleil=('#fffbe6', '#ffe08a', '#eab22e'), menthe=('#f0fff7', '#a6e6c8', '#3fb189'), ciel=('#f0f8ff', '#a8d2ff', '#4a8ee8'), lilas=('#f8f3ff', '#cdb8fb', '#8d6be0'), nuit=('#eceefc', '#9aa3dc', '#4a52a4'), brume=('#fbfafc', '#dcd7e4', '#a49cb4'))
 def teinte(k): perle('p-' + k, TEINTES[k])
-ALL = {**{'p-' + k: (lambda k=k: teinte(k)) for k in TEINTES}, **dict(perle=perle, fleur=fleur, bouton=bouton, goutte=goutte, nautile=nautile, galets=galets, coeur1=lambda: coeur(.3, 'coeur1'), coeur2=lambda: coeur(.5, 'coeur2'), coeur3=lambda: coeur(.72, 'coeur3'), capsule=capsule, anneau=anneau, ruban=ruban)}
+ALL = {**{'p-' + k: (lambda k=k: teinte(k)) for k in TEINTES}, **dict(perle=perle, fleur=fleur, bouton=bouton, goutte=goutte, nautile=nautile, galets=galets, coeur1=lambda: coeur(.3, 'coeur1'), coeur2=lambda: coeur(.5, 'coeur2'), coeur3=lambda: coeur(.72, 'coeur3'), capsule=capsule, anneau=anneau, ruban=ruban, icone=icone)}
 for n in names or ALL: ALL[n]()

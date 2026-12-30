@@ -21,7 +21,7 @@ export function Page({ title, large = true, sub, right, tab, wash, top, children
   const ref = useRef<HTMLDivElement>(null);
   return (
     <>
-      {wash && <div className="wash" />}
+      {wash && <div className={cx('wash', stuck && 'off')} />}
       <header className={cx('bar', !!top && 'home', stuck && 'stuck', !large && 'keep')}>
         <div className="bar-in">
           {tab ? <span className="ib none" /> : <button className="ib" onClick={onBack ?? back} aria-label="Retour"><Icon n="CaretLeft" s={20} /></button>}

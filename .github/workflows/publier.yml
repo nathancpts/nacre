@@ -1,0 +1,39 @@
+name: Publier une mise à jour
+# Chaque envoi sur main fabrique l'APK signé et crée une publication. Les téléphones la proposent dans la journée.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['content/**', 'design/**', '**.md', '.github/**', 'tests/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publier
+  cancel-in-progress: false
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Installer
+        run: npm ci --no-audit --no-fund
+      - name: Tester
+        run: |
+          npm test
+          npm run check:content
+      - name: Fabriquer et signer
+        env:
+          NACRE_KEY: ${{ secrets.NACRE_KEY }}
+        run: |
+          npm run build
+          node android/build.mjs --run ${{ github.run_number }}
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/note-de-version.mjs --run ${{ github.run_number }} --repo ${{ github.repository }}
+          T=$(cat build/tag.txt)
+          gh release create "$T" build/nacre.apk build/update.json --title "Nacre ${T#v}" --notes-file build/notes.md --target "${{ github.sha }}" --latest
