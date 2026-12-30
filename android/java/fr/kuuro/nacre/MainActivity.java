@@ -197,6 +197,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
+        getSystemService(android.app.NotificationManager.class).cancel("nacre", Notifier.UPDATE_ID);
         web.onResume();
     }
 

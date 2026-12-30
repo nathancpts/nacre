@@ -175,6 +175,8 @@ final class Updater {
             int flags = PendingIntent.FLAG_UPDATE_CURRENT;
             if (Build.VERSION.SDK_INT >= 31) flags |= PendingIntent.FLAG_MUTABLE;
             PendingIntent cb = PendingIntent.getBroadcast(c, id, new Intent(c, InstallReceiver.class), flags);
+            // Android ferme l'app pendant l'installation : on s'en souvient pour proposer de la rouvrir.
+            c.getSharedPreferences("reglages", 0).edit().putLong("maj", System.currentTimeMillis()).commit();
             s.commit(cb.getIntentSender());
         } finally {
             s.close();

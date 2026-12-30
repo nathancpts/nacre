@@ -32,8 +32,15 @@ await step(`installer ${DEPART}`, async () => {
 await step('ouvrir avec le journal d’exemple', async () => { adb('shell', 'am', 'start', '-W', '-n', `${PKG}/.IconNacre`); await wait(6000); shot('depart'); await touche(/^Découvrir$/); await touche(/^Découvrir$/); await wait(3000); shot('accueil'); });
 await step('la nouvelle version est annoncée', async () => { const t = await touche(/est disponible/, { defile: true }); await wait(1500); shot('page-maj'); return t; });
 await step('installer depuis l’app', async () => {
-  await touche(/^Installer/); await wait(6000); shot('telechargement');
-  const t = await touche(/^(Update|Install|Mettre à jour|Installer)$/, { essais: 24 }); shot('android-demande'); return t;
+  await touche(/^Installer/); const vus = [];
+  for (let k = 0; k < 40; k++) {
+    await wait(2500); if (version() === der.versionName) return ['installée', ...vus].join(', ');
+    const x = textes(lire()), b = [/^(Update|Install|Mettre à jour)$/, /^(Allow from this source|Autoriser cette source)$/, /^Autoriser$/].map(r => x.find(y => r.test(y.t))).find(Boolean);
+    if (!b) continue;
+    vus.push(b.t); shot('etape-' + vus.length); adb('shell', 'input', 'tap', String((b.b[0] + b.b[2]) >> 1), String((b.b[1] + b.b[3]) >> 1));
+    if (/source/.test(b.t)) { await wait(1500); adb('shell', 'input', 'keyevent', 'BACK'); }
+  }
+  shot('bloquee'); throw new Error(`restée en ${version()}. Étapes : ${vus.join(', ')}. À l'écran : ${textes(lire()).map(x => x.t).join(' / ').slice(0, 400)}`);
 });
 await step('la version a changé', async () => { let v; for (let k = 0; k < 40; k++) { v = version(); if (v === der.versionName) return v; await wait(3000); } throw new Error(`restée en ${v}, attendu ${der.versionName}`); });
 await step('le journal est toujours là', async () => { await wait(3000); adb('shell', 'am', 'start', '-W', '-n', `${PKG}/.IconNacre`); await wait(6000); shot('apres'); return touche(/^Camille$/, { tape: false }); });

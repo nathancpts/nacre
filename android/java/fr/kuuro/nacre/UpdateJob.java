@@ -39,7 +39,7 @@ public final class UpdateJob extends JobService {
                         sp.edit().putInt("annonce", code).apply();
                         boolean discreet = sp.getBoolean("discret", false);
                         Notifier.show(UpdateJob.this, new JSONObject()
-                                .put("id", 9001).put("ch", "app").put("open", "update")
+                                .put("id", Notifier.UPDATE_ID).put("ch", "app").put("open", "update")
                                 .put("title", discreet ? "Mise à jour disponible" : "Nacre " + o.optString("versionName") + " est disponible")
                                 .put("body", discreet ? "Touche pour l'installer." : o.optString("title", "Touche pour voir les nouveautés et l'installer."))
                                 .put("actions", new JSONArray().put(new JSONObject().put("label", "Installer").put("open", "update"))));

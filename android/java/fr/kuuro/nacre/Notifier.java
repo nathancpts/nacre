@@ -26,6 +26,8 @@ import java.time.ZoneId;
  */
 final class Notifier {
     private static final String TAG = "Nacre";
+    /** « Nouvelle version disponible », puis « Mise à jour installée ». */
+    static final int UPDATE_ID = 9001;
     private static final String FILE = "programme";
     private static final String MODELS = "modeles";
     private static final long GRACE = 6 * 3600000L;
