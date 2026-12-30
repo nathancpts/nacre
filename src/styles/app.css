@@ -137,7 +137,7 @@ ul.pts { list-style: none; padding: 0; margin: 0; } ul.pts li { position: relati
 .chip:active { transform: scale(.94); }
 .chip[aria-pressed='true'], .chip.on, .card .chip[aria-pressed='true'], .list .chip[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
 .chip .dot { width: 6px; height: 6px; border-radius: 9px; background: var(--luteal); }
-.chip.out { background: none; box-shadow: inset 0 0 0 1.5px var(--fill); }
+.chip.out { background: none; box-shadow: inset 0 0 0 1.5px var(--fill); } .chip.out[aria-pressed='true'] { background: var(--ink); color: var(--bg); box-shadow: none; }
 .seg { display: flex; background: var(--card); border-radius: 99px; padding: 4px; position: relative; } .card .seg, .list .seg { background: var(--in); }
 .seg button { flex: 1; min-height: 38px; padding: 5px 8px; text-align: center; font-size: 14.5px; font-weight: 550; border-radius: 99px; color: var(--ink2); white-space: nowrap; transition: background .2s, color .2s; }
 .seg button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }

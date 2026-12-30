@@ -74,7 +74,9 @@ export function buildModel(st: State, today: number): Model {
   const mode: Mode = st.pregnancy ? (st.pregnancy.born ? 'post' : 'pregnant') : hormonal(st.contra) ? 'hormonal' : last ? 'cycle' : 'empty';
   const fertility = mode === 'cycle' || (mode === 'post' && !!last && last.s > num(st.pregnancy!.born!));
   const active = mode === 'cycle' || fertility;
-  const cur = last && last.s <= today && mode !== 'pregnant' ? { s: last.s, day: today - last.s + 1, onPeriod: today <= last.e } : null;
+  // Enceinte, ou après la naissance tant que les règles ne sont pas revenues : le cycle est en attente.
+  const hold = mode === 'pregnant' || (mode === 'post' && !fertility);
+  const cur = last && last.s <= today && !hold ? { s: last.s, day: today - last.s + 1, onPeriod: today <= last.e } : null;
   const pack = packInfo(st.contra, today);
 
   // Répartition de la date des prochaines règles.
@@ -166,7 +168,7 @@ export function buildModel(st: State, today: number): Model {
       if (x && d >= x.s && d <= x.e) pred = true;
       if (fertility) { ovu = d === o; ovuSure = ovu && past.ovu !== undefined && past.ovuSrc !== 'mucus'; fertile = d >= o - 5 && d <= o; }
       phase = real || openTail ? 'period' : ovu ? 'ovulation' : fertile ? 'fertile' : d < o ? 'follicular' : x && x.s - d <= 5 ? 'pms' : 'luteal';
-    } else if (past) cd = d - past.s + 1;
+    } else if (past) cd = hold && !real ? null : d - past.s + 1;
     if (mode === 'hormonal' && d >= today) {
       const k = packInfo(st.contra, d);
       if (k?.bleed) { pred = true; phase = 'period'; }
@@ -188,6 +190,7 @@ export interface Status { kicker: string; big: string; sub: string; tone: 'perio
 export const fertLabel = (f: number) => (f >= 0.55 ? 'Élevée' : f >= 0.2 ? 'Moyenne' : 'Faible');
 
 export function status(m: Model): Status {
+  if (m.mode === 'post' && !m.next) return { kicker: 'Après bébé', big: 'Retour de couches à venir', sub: 'Sans allaitement, souvent 6 à 8 semaines après la naissance', tone: 'calm' };
   if (m.mode === 'empty' || !m.cur) return { kicker: 'Pour commencer', big: 'Note tes règles', sub: 'Une seule date suffit pour la première prévision', tone: 'calm' };
   const t = m.info(m.today);
   if (m.mode === 'hormonal') {

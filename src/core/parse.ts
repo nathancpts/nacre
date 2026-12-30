@@ -23,6 +23,9 @@ export function parse(text: string): Parsed {
   eat(/\b(3[5-9][.,]\d{1,2})\s*(?:°|degres?|c\b)?/, m => { log.num.temp = val(m[1]); nums.push('Température'); if (log.num.temp >= 38) add('illness', 'fever'); });
   eat(/\b(\d{2,3}(?:[.,]\d)?)\s*(?:kg|kilos?)\b/, m => { const v = val(m[1]); if (v > 30 && v < 250) { log.num.weight = v; nums.push('Poids'); } });
   eat(/(?:douleur|mal|crampes?)?\s*(?:a|:)?\s*\b(10|\d)\s*(?:\/|sur)\s*10\b/, m => { log.num.pain = +m[1]; nums.push('Douleur'); t += ' '; if (/mal|douleur/.test(m[0])) t += ''; });
+  // « mal au ventre 7 » : un chiffre seul, juste après la douleur, sans unité derrière.
+  const seul = log.num.pain === undefined && t.match(/\b(?:douleurs?|mal|crampes?|migraine)\b(?: [a-z']+){0,3} ?:? ?(10|\d)(?=\s*(?:[,;]|\.(?!\d)|$))/);
+  if (seul) { log.num.pain = +seul[1]; nums.push('Douleur'); t = t.replace(seul[0], seul[0].replace(/\d+$/, ' ')); }
   eat(/(\d{1,2})\s*verres?\s*d'eau/, m => { log.num.water = +m[1]; nums.push('Eau'); });
   eat(/(\d(?:[.,]\d)?)\s*(?:l|litres?)\s*d'eau/, m => { log.num.water = Math.round(val(m[1]) * 4); nums.push('Eau'); });
 

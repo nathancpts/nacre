@@ -1,6 +1,6 @@
 // La grande phrase de l'accueil : la seule chose à savoir aujourd'hui.
 import { scheme } from './contraception.ts';
-import { plural, rel, short } from './date.ts';
+import { num, plural, rel, short } from './date.ts';
 import type { Model } from './model.ts';
 import { pregInfo } from './pregnancy.ts';
 import type { State } from './types.ts';
@@ -8,6 +8,7 @@ import type { State } from './types.ts';
 export function phrase(st: State, m: Model): string {
   const T = m.today, i = m.info(T);
   if (m.mode === 'pregnant') { const p = pregInfo(st.pregnancy!, T, st.settings.term); return p.left > 0 ? `Encore ${plural(p.left, 'jour')} avant le terme` : 'Le terme est arrivé'; }
+  if (m.mode === 'post' && !m.next && st.pregnancy?.born) { const n = T - num(st.pregnancy.born); return n < 1 ? 'Bienvenue à bébé' : n < 14 ? `Bébé a ${plural(n, 'jour')}` : n < 61 ? `Bébé a ${plural(Math.floor(n / 7), 'semaine')}` : `Bébé a ${Math.floor(n / 30.4)} mois`; }
   if (m.mode === 'empty' || !m.cur) return 'Quand ont commencé tes dernières règles ?';
   if (m.mode === 'hormonal') {
     const k = m.pack;

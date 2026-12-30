@@ -197,6 +197,10 @@ describe('saisie libre', () => {
     expect(r.log.sel.pain).toEqual(expect.arrayContaining(['cramps', 'head'])); expect(r.log.sel.energy).toEqual(['tired']); expect(r.log.num.sleep).toBe(390); expect(r.log.num.pain).toBe(7);
     expect(r.pads.filter(p => p.k === 'tampon' && p.s === 3)).toHaveLength(2); expect(r.pads.filter(p => p.k === 'pad')).toHaveLength(1); expect(r.log.sel.craving).toContain('choco');
   });
+  it('un chiffre seul après la douleur', () => {
+    const r = parse('mal au ventre 7, dormi 6 h, stressée'); expect(r.log.num.pain).toBe(7); expect(r.log.sel.pain).toContain('cramps'); expect(r.log.num.sleep).toBe(360);
+    const q = parse('mal au ventre, 2 tampons'); expect(q.log.num.pain).toBe(4); expect(q.pads).toHaveLength(2); expect(parse('mal au ventre 2 tampons').pads).toHaveLength(2);
+  });
   it('comprend la négation', () => {
     const r = parse("Pas de crampes aujourd'hui, pas mal à la tête, je suis heureuse et pas stressée"); expect(r.log.sel.pain ?? []).not.toContain('cramps'); expect(r.log.sel.mind ?? []).not.toContain('stressed'); expect(r.log.sel.mood).toContain('happy');
   });

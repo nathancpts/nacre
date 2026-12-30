@@ -1,5 +1,6 @@
 import { Component, useCallback, useEffect, useState, type ComponentType, type ReactNode } from 'react';
-import { getState, isDecoy, periodStart, switchFile, useStore, vaultClosed } from './store.ts';
+import { getState, getToday, isDecoy, periodStart, replaceState, switchFile, useStore, vaultClosed } from './store.ts';
+import { demo } from './core/demo.ts';
 import { hashPin } from './lock.ts';
 import { native, onNative, type Insets } from './native/bridge.ts';
 import { ask, back, closeDialog, closeToast, go, guards, navState, openSheet, toast, useNav, type Tab } from './ui/nav.ts';
@@ -23,7 +24,7 @@ const PUSH: Record<string, ComponentType<{ p: any }>> = { article: ArticleView, 
 const SHEETS: Record<string, ComponentType<{ p: any; out?: boolean }>> = { log: LogSheet, day: DaySheet, start: StartSheet, body: BodySheet, pad: PadSheet, after: AfterSheet, pins: Pins, theme: ThemeSheet, pin: PinSheet, agenda: AgendaSheet, mycontra: MyContra, pregstart: PregStart, pregedit: PregEdit } as any;
 
 // Version d'essai : les robots de test ouvrent les écrans directement.
-if (native.info().debug) (window as any).__nav = { go, openSheet, routes: Object.keys(PUSH), sheets: Object.keys(SHEETS) };
+if (native.info().debug) (window as any).__nav = { go, openSheet, demo: () => replaceState(demo(getToday())), routes: Object.keys(PUSH), sheets: Object.keys(SHEETS) };
 
 /** Routes ouvertes par une notification, un raccourci ou la tuile. */
 function openRoute(r: string) {

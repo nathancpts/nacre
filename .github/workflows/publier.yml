@@ -18,19 +18,26 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Déjà publiée ?
+        id: deja
+        run: if git tag --points-at HEAD | grep -q '^v'; then echo "oui=1" >> "$GITHUB_OUTPUT"; echo "Ce commit porte déjà une version, rien à faire."; fi
       - name: Installer
+        if: steps.deja.outputs.oui != '1'
         run: npm ci --no-audit --no-fund
       - name: Tester
+        if: steps.deja.outputs.oui != '1'
         run: |
           npm test
           npm run check:content
       - name: Fabriquer et signer
+        if: steps.deja.outputs.oui != '1'
         env:
           NACRE_KEY: ${{ secrets.NACRE_KEY }}
         run: |
           npm run build
           node android/build.mjs --run ${{ github.run_number }}
       - name: Publier
+        if: steps.deja.outputs.oui != '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
