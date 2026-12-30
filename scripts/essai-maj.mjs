@@ -1,7 +1,7 @@
 // Installe la première version publiée sur GitHub, puis vérifie qu'elle trouve et installe la dernière d'elle-même, sans perdre le journal.
 import { execFileSync, execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-const PKG = 'fr.kuuro.nacre', REPO = process.env.GITHUB_REPOSITORY ?? 'nathancpts/nacre', DEPART = process.env.DEPART ?? 'v1.0.1';
+const PKG = 'fr.kuuro.nacre', REPO = process.env.GITHUB_REPOSITORY ?? 'nathancpts/nacre', DEPART = process.env.DEPART || 'v1.0.1';
 mkdirSync('sortie', { recursive: true });
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64e6, timeout: 120000 }), wait = ms => new Promise(r => setTimeout(r, ms));
 let n = 0; const shot = x => writeFileSync(`sortie/${String(++n).padStart(2, '0')}-${x}.png`, execSync('adb exec-out screencap -p', { maxBuffer: 64e6, timeout: 60000 }));
@@ -43,6 +43,7 @@ await step('installer depuis l’app', async () => {
   shot('bloquee'); throw new Error(`restée en ${version()}. Étapes : ${vus.join(', ')}. À l'écran : ${textes(lire()).map(x => x.t).join(' / ').slice(0, 400)}`);
 });
 await step('la version a changé', async () => { let v; for (let k = 0; k < 40; k++) { v = version(); if (v === der.versionName) return v; await wait(3000); } throw new Error(`restée en ${v}, attendu ${der.versionName}`); });
+await step('une notification propose de revenir', async () => { if (DEPART < 'v1.0.4') return 'pas encore dans cette version'; let d = ''; for (let k = 0; k < 12 && !/Mise à jour install/.test(d); k++) { await wait(1500); d = adb('shell', 'dumpsys', 'notification', '--noredact'); } adb('shell', 'cmd', 'statusbar', 'expand-notifications'); await wait(1800); shot('notification'); adb('shell', 'cmd', 'statusbar', 'collapse'); await wait(600); if (!/Mise à jour install/.test(d)) throw new Error('absente'); });
 await step('le journal est toujours là', async () => { await wait(3000); adb('shell', 'am', 'start', '-W', '-n', `${PKG}/.IconNacre`); await wait(6000); shot('apres'); return touche(/Camille$/, { tape: false }); });
 await step('l’icône dans la liste des apps', async () => { adb('shell', 'input', 'keyevent', 'HOME'); await wait(1500); adb('shell', 'input', 'swipe', String(W >> 1), String(Math.round(H * 0.85)), String(W >> 1), String(Math.round(H * 0.2)), '250'); await wait(2500); shot('apps'); return touche(/^Nacre$/, { defile: true, tape: false }).finally(() => shot('icone')); });
 console.log(ko ? 'Mise à jour en échec' : 'Tout est bon'); process.exit(ko ? 1 : 0);

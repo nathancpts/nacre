@@ -55,7 +55,7 @@ export function tour(m: Model, d: number): number {
 }
 
 /** « à 2 jours près » : la marge, dite simplement. */
-const margin = (m: Model) => { const w = m.next ? Math.max(m.next.hi - m.next.mode, m.next.mode - m.next.lo) : 0; return w ? `, à ${plural(w, 'jour')} près` : ''; };
+const margin = (m: Model) => { const w = m.next ? Math.max(m.next.hi - m.next.mode, m.next.mode - m.next.lo) : 0; return w ? `, à\u00a0${plural(w, 'jour').replace(' ', '\u00a0')} près` : ''; };
 
 export function Dial({ m, onPick, fix }: { m: Model; onPick?: (d: number) => void; fix?: { f: ReturnType<typeof scene>; k: string; b: string; s: string } }) {
   const [sel, set] = useState<number | null>(null), t = useRef<ReturnType<typeof setTimeout>>(undefined), T = m.today, d = sel ?? T, i = m.info(d), st = status(m), { hor, s0 } = spanOf(m), S = fix?.f ?? scene(m, d);

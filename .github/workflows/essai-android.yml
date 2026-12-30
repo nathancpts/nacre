@@ -20,8 +20,8 @@ jobs:
           - { api: 30, essai: essai-android }
           - { api: 35, essai: essai-android }
           - { api: 36, essai: essai-android }
-          - { api: 35, essai: essai-maj }
-          - { api: 36, essai: essai-maj }
+          - { api: 35, essai: essai-maj, depart: v1.0.1 }
+          - { api: 36, essai: essai-maj, depart: v1.0.4 }
     steps:
       - uses: actions/checkout@v4
       - name: Outils
@@ -54,6 +54,8 @@ jobs:
           adb shell "echo '_ --disable-gpu-rasterization --disable-gpu-memory-buffer-video-frames' > /data/local/tmp/webview-command-line" || true
           adb shell wm size 720x1600 && adb shell wm density 280  # moins de pixels à dessiner sans carte graphique
       - name: Parcours
+        env:
+          DEPART: ${{ matrix.depart }}
         run: |
           export PATH=$ANDROID_HOME/platform-tools:$PATH
           npm i --no-save playwright-core@1 --no-audit --no-fund > /dev/null
